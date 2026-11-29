@@ -22,6 +22,7 @@ get "$CDN/marked@$MARKED/lib/marked.umd.js"                 lib/marked.umd.js
 get "$CDN/dompurify@$DOMPURIFY/dist/purify.js"               lib/purify.js
 get "$CDN/marked-alert@$MARKED_ALERT/dist/index.umd.js"      lib/marked-alert.umd.js
 get "$CDN/github-markdown-css@$GHCSS/github-markdown.css"   lib/github-markdown.css
+for t in light dark; do get "$CDN/github-markdown-css@$GHCSS/github-markdown-$t.css" "lib/github-markdown-$t.css"; done
 get "$H/highlight.min.js"                                   lib/highlight.min.js
 get "$H/styles/github.min.css"                              lib/hljs-github.min.css
 get "$H/styles/github-dark.min.css"                         lib/hljs-github-dark.min.css

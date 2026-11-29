@@ -4,7 +4,7 @@
   body { font: 13px system-ui, sans-serif; width: 240px; margin: 12px; }
   button { width: 100%; padding: 6px; margin: 4px 0; }
   label { display: block; margin-top: 10px; color: GrayText; }
-  #dir { width: 100%; box-sizing: border-box; padding: 4px; }
+  #dir, #theme { width: 100%; box-sizing: border-box; padding: 4px; }
   #status { min-height: 1em; margin-top: 6px; color: GrayText; }
 </style>
 <button id="render">Render this tab</button>
@@ -12,8 +12,11 @@
 <input id="dir" spellcheck="false">
 <button id="open">Open folder</button>
 <button id="empty">Empty folder</button>
-<label title="Clashing names get a parent-folder prefix (proj__README.html). Tab Render remembers which file got which name. Tick this to forget that too.">
-  <input type="checkbox" id="forget"> Also forget file names
-</label>
+<label for="theme">Theme</label>
+<select id="theme">
+  <option value="auto">Auto (follow system)</option>
+  <option value="light">Light</option>
+  <option value="dark">Dark</option>
+</select>
 <div id="status"></div>
 <script src="popup.js"></script>

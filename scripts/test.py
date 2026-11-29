@@ -50,11 +50,10 @@ SCENARIO = [
     ('render', 'x/a/README.md', 'md/x__a__README.html'),  # second clash: one more folder
     ('render', 'README.md', 'md/README.html'),     # same source keeps its name
     ('index', '', 'index.html'),                   # "Open folder" writes a file list
-    ('empty', False, 7),                           # delete files (and index.html), keep names
-    ('render', 'a/README.md', 'md/a__README.html'),  # name remembered
-    ('empty', True, 1),                            # delete files and names
-    ('render', 'a/README.md', 'md/README.html'),   # names forgotten
+    ('empty', '', 7),                              # delete files, index.html and names
+    ('render', 'a/README.md', 'md/README.html'),   # names forgotten: plain name again
     ('render', 'extras.md', 'md/extras.html'),     # math and a diagram
+    ('theme', 'dark', 'dark'),                     # fixed theme from here on
     ('live', '', 'refreshed'),                     # a real file:// tab: edit the file, preview follows
     ('index', '', 'index.html'),                   # lists only what's left
 ]
@@ -128,6 +127,8 @@ def e2e():
         'index.html links exactly those three':
             (re.findall(r'href="([^"#]+)"', index) == ['md/README.html', 'md/extras.html', 'md/live.html'], f'found {re.findall(r"href=.([^ ]+)", index)}'),
         'the saved file was refreshed too': ('Version 2' in live, 'still the old version'),
+        'auto theme follows the system': ('prefers-color-scheme: dark' in extras, 'no system switch'),
+        'dark theme is fixed': ('prefers-color-scheme: light' not in live and 'color-scheme: dark' in live, 'not fixed dark'),
         'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
         'math rendered, fonts inside the file': ('class="katex' in extras and 'data:font/woff2' in extras, 'no katex or fonts'),
         'diagram drawn with its labels': (re.search(r'<svg[^>]*viewBox="[-\d.]+ [-\d.]+ [1-9]', extras) and '>Render<' in extras, 'no svg, empty size or labels'),

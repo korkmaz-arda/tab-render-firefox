@@ -4,6 +4,12 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+- **Theme** picker in the popup: Auto (follows the system), Light or Dark.
+
+### Changed
+- **Empty folder** always forgets the remembered file names too. The "Also forget file names" option is gone.
+
 ## [1.0.3] - 2026-11-29
 
 ### Added

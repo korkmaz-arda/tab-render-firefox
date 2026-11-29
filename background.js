@@ -7,7 +7,7 @@ const pages = new Map(); // preview key -> html (last 20 kept, so a reload still
 
 browser.runtime.onMessage.addListener(msg => {
   if (msg.cmd === 'render') return renderTab(msg.tabId);
-  if (msg.cmd === 'empty') return serially(() => empty(msg.forget));
+  if (msg.cmd === 'empty') return serially(empty);
   if (msg.cmd === 'open') return serially(writeIndex).then(id => browser.downloads.show(id));
   if (msg.cmd === 'get') return Promise.resolve(pages.get(msg.key));
 });
@@ -58,7 +58,8 @@ async function renderAndSave(url, type, text) {
   const file = decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'index';
   const { isMd, name, category } = classify(file, type);
   const body = isMd ? await renderMarkdown(text, url) : await renderCode(text, file);
-  const style = (await css) + (body.includes('class="katex') ? await mathCss() : '');
+  const { theme = 'auto' } = await browser.storage.local.get('theme');
+  const style = (await css(theme)) + (body.includes('class="katex') ? await mathCss() : '');
   const html = page(file, body, style, isMd ? '' : 'code-view', await copyJs);
   const id = String(await serially(() => save(html, url, category, name)));
   pages.set(id, html);
@@ -112,14 +113,14 @@ async function save(html, src, category, name) {
 // "Open folder": Firefox can only open the folder of a file it downloaded, so write
 // <dir>/index.html, a list of every saved file, for it to show. Returns its download id.
 async function writeIndex() {
-  const { dir = DEFAULT_DIR, files = {}, index } = await browser.storage.local.get(['dir', 'files', 'index']);
+  const { dir = DEFAULT_DIR, files = {}, index, theme = 'auto' } = await browser.storage.local.get(['dir', 'files', 'index', 'theme']);
   const items = Object.keys(files).filter(p => files[p].id && p.startsWith(`${dir}/`)).sort().map(p => {
     const rel = p.slice(dir.length + 1);
     return `<li><a href="${esc(rel.split('/').map(encodeURIComponent).join('/'))}">${esc(rel)}</a> · ${esc(files[p].src)}</li>`;
   });
   const body = `<h1>Tab Render</h1>${items.length ? `<ul>${items.join('')}</ul>` : '<p>No saved files.</p>'}`;
   const path = `${dir}/index.html`;
-  const id = await download(page('Tab Render', body, await css, ''), path);
+  const id = await download(page('Tab Render', body, await css(theme), ''), path);
   if (index) {
     if (index.path !== path) await browser.downloads.removeFile(index.id).catch(() => {}); // folder was changed
     browser.downloads.erase({ id: index.id });
@@ -154,30 +155,35 @@ function written(id) {
   });
 }
 
-// Delete every saved file and index.html. Unless `forget` is set, the records stay,
-// so a file rendered again gets its old name back. Returns the number of saved files deleted.
-async function empty(forget) {
+// Delete every saved file and index.html, and forget the names, so the next files
+// start with plain names again. Returns the number of saved files deleted.
+async function empty() {
   const { files = {}, index } = await browser.storage.local.get(['files', 'index']);
-  const saved = Object.values(files).filter(f => f.id);
+  const saved = Object.values(files);
   for (const f of [...saved, index].filter(Boolean)) {
     await browser.downloads.removeFile(f.id).catch(() => {}); // already deleted by hand
     await browser.downloads.erase({ id: f.id });
-    delete f.id;
   }
-  await browser.storage.local.set({ files: forget ? {} : files });
-  await browser.storage.local.remove('index');
+  await browser.storage.local.remove(['files', 'index']);
   return saved.length;
 }
 
 const copyJs = fetch(browser.runtime.getURL('copy.js')).then(r => r.text());
 
-// All page CSS, loaded once at startup.
-const css = (async () => {
+// Page CSS for a theme, loaded once per theme. "auto" follows the system; "light" and "dark"
+// use GitHub's fixed stylesheets.
+const styles = {};
+const css = theme => (styles[theme] ??= (async () => {
   const get = p => fetch(browser.runtime.getURL(p)).then(r => r.text());
-  const [gh, light, dark, own] = await Promise.all(
-    ['lib/github-markdown.css', 'lib/hljs-github.min.css', 'lib/hljs-github-dark.min.css', 'page.css'].map(get));
-  return `${gh}
+  const own = await get('page.css');
+  if (theme !== 'light' && theme !== 'dark') {
+    const [gh, light, dark] = await Promise.all(['lib/github-markdown.css', 'lib/hljs-github.min.css', 'lib/hljs-github-dark.min.css'].map(get));
+    return `${gh}
 @media (prefers-color-scheme: light) { ${light} }
 @media (prefers-color-scheme: dark) { ${dark} }
 ${own}`;
-})();
+  }
+  const dark = theme === 'dark';
+  const [gh, hl] = await Promise.all([`lib/github-markdown-${theme}.css`, `lib/hljs-github${dark ? '-dark' : ''}.min.css`].map(get));
+  return `${gh}\n${hl}\n${own}\n:root { color-scheme: ${theme}; } body { background: ${dark ? '#0d1117' : '#fff'}; }`;
+})());

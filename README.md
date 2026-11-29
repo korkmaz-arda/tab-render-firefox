@@ -33,13 +33,13 @@ Saved files are sorted by extension:
 └── other/  Dockerfile.html   (no extension)
 ```
 
-If two different files share a name, the newer one gets its parent folder as a prefix: `md/my-project__README.html`. Rendering the same file again always overwrites its own copy. Tab Render remembers which file got which name.
+If two different files share a name, the newer one gets its parent folder as a prefix: `md/my-project__README.html`. Rendering the same file again always overwrites its own copy. Tab Render remembers which file got which name until you empty the folder.
 
 The popup also has:
 - **Save to Downloads/…**: the base folder name.
 - **Open folder**: opens it in your file manager, with `index.html` selected: a list of every saved file.
-- **Empty folder**: deletes every file the add-on saved, and `index.html`.
-- **Also forget file names**: when ticked, Empty also clears the name records, so the next files start with plain names again.
+- **Empty folder**: deletes every file the add-on saved and `index.html`, and forgets the names, so the next files start with plain names again.
+- **Theme**: Auto (follows the system), Light or Dark. Applies from the next render.
 
 ## Install
 

@@ -5,8 +5,8 @@
   const report = [];
   for (const [action, arg] of E2E.steps) {
     try {
-      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(() => empty(arg)), index: indexPath, live: liveFile }[action];
-      report.push(await run(E2E.base + arg));
+      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(empty), index: indexPath, live: liveFile, theme: setTheme }[action];
+      report.push(await run(action === 'theme' ? arg : E2E.base + arg));
     } catch (e) {
       report.push(`ERROR: ${e.message}`);
     }
@@ -55,6 +55,12 @@ async function liveFile() {
     await new Promise(r => setTimeout(r, 250));
   }
   return `preview still shows ${heading()}`;
+}
+
+// Pick a theme like the popup does; return the stored value.
+async function setTheme(theme) {
+  await browser.storage.local.set({ theme });
+  return (await browser.storage.local.get('theme')).theme;
 }
 
 // Render like the toolbar button would, and return where it was saved.
