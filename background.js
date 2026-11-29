@@ -1,20 +1,25 @@
+// Tab Render: render the current tab (Markdown or code) GitHub-style, save it to
+// Downloads/<dir>/<category>/<name>.html and open it in a new tab to the right.
+
 const DEFAULT_DIR = 'tab-render';
-const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const MD_EXT = /\.(md|markdown|mdown|mkd)$/i;
-const pages = new Map(); // preview key -> html (last 20 kept, so reload works)
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const extOf = file => (file.includes('.') ? file.split('.').pop().toLowerCase() : '');
+
+const pages = new Map(); // preview key -> html (last 20 kept, so a reload still works)
 
 browser.runtime.onMessage.addListener(msg => {
-  if (msg.cmd === 'preview') return preview(msg.tabId);
-  if (msg.cmd === 'empty') return empty();
+  if (msg.cmd === 'render') return renderTab(msg.tabId);
+  if (msg.cmd === 'empty') return serially(() => empty(msg.forget));
   if (msg.cmd === 'get') return Promise.resolve(pages.get(msg.key));
 });
 
 browser.commands.onCommand.addListener(async cmd => {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (cmd === 'preview') preview(tab.id).catch(console.error);
+  if (cmd === 'render') renderTab(tab.id).catch(console.error);
 });
 
-async function preview(tabId) {
+async function renderTab(tabId) {
   const tab = await browser.tabs.get(tabId);
   if (tab.url.startsWith('file:') && !(await browser.extension.isAllowedFileSchemeAccess())) {
     throw new Error('Turn on "Access local files" in about:addons → Tab Render → Permissions.');
@@ -24,46 +29,82 @@ async function preview(tabId) {
   });
   if (!type.startsWith('text/') || /^text\/(html|xml)$/.test(type)) throw new Error('Not a Markdown or code tab.');
 
-  const file = decodeURIComponent(new URL(tab.url).pathname.split('/').pop() || '');
+  const file = decodeURIComponent(new URL(tab.url).pathname.split('/').pop()) || 'index';
   const isMd = type === 'text/markdown' || MD_EXT.test(file);
-  const name = (isMd ? file.replace(MD_EXT, '') : file).replace(/[\\/:*?"<>|]/g, '_') || 'preview';
-  const body = isMd ? await render(text, tab.url) : await renderCode(text, file);
-  const html = page(name, body, await css(), isMd ? '' : 'code-view');
+  const body = isMd ? await renderMarkdown(text, tab.url) : await renderCode(text, file);
+  const html = page(file, body, await css, isMd ? '' : 'code-view');
 
-  // Save to Downloads/<dir>/<category>/<name>.html (category: md, py, rs, …, other)
-  const category = isMd ? 'md' : (file.includes('.') && file.split('.').pop().toLowerCase().replace(/[^a-z0-9_-]/g, '')) || 'other';
-  const { dir = DEFAULT_DIR, saved = [] } = await browser.storage.local.get(['dir', 'saved']);
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-  const id = await browser.downloads.download({
-    url, filename: `${dir}/${category}/${name}.html`, conflictAction: 'overwrite', saveAs: false,
-  });
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  await browser.storage.local.set({ saved: [...saved, id] });
+  const name = isMd ? file.replace(MD_EXT, '') : file;
+  const category = isMd ? 'md' : extOf(file).replace(/[^a-z0-9_-]/g, '') || 'other';
+  const id = await serially(() => save(html, tab.url, category, name));
 
-  // Open the preview right of the source tab
-  const key = String(id);
-  pages.set(key, html);
+  pages.set(String(id), html);
   if (pages.size > 20) pages.delete(pages.keys().next().value);
   await browser.tabs.create({
-    url: `preview.html?k=${key}`, index: tab.index + 1, openerTabId: tabId, windowId: tab.windowId,
+    url: `preview.html?k=${id}`, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId,
   });
 }
 
-async function empty() {
-  const { saved = [] } = await browser.storage.local.get('saved');
-  for (const id of saved) {
-    await browser.downloads.removeFile(id).catch(() => {}); // already gone / overwritten
-    await browser.downloads.erase({ id });
+// ---------------------------------------------------------------------------
+// Saved files. storage.local `files` records who owns each saved path:
+//   { "tab-render/md/README.html": { src: "file:///…/README.md", id: 42 } }
+// `id` is the Firefox download id, needed to delete the file later.
+
+// Storage updates run one at a time, so two quick renders can't overwrite each other's records.
+let queue = Promise.resolve();
+const serially = fn => (queue = queue.catch(() => {}).then(fn));
+
+async function save(html, src, category, name) {
+  const { dir = DEFAULT_DIR, files = {} } = await browser.storage.local.get(['dir', 'files']);
+  const path = freePath(`${dir}/${category}`, name, src, files);
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  try {
+    const id = await browser.downloads.download({ url, filename: path, conflictAction: 'overwrite', saveAs: false });
+    const old = files[path]?.id;
+    if (old) browser.downloads.erase({ id: old }); // one history entry per file
+    files[path] = { src, id };
+    await browser.storage.local.set({ files });
+    return id;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
-  await browser.storage.local.set({ saved: [] });
+}
+
+// "README.html" if free (or already ours). If another source owns it, prefix
+// parent folders until it's free: "proj__README.html", "dev__proj__README.html", …
+function freePath(folder, name, src, files) {
+  const url = new URL(src);
+  const parents = [url.host, ...url.pathname.split('/').slice(1, -1).map(decodeURIComponent)].filter(Boolean);
+  for (let depth = 0; ; depth++) {
+    const base = [...parents.slice(parents.length - depth), name].join('__').replace(/[\\/:*?"<>|]/g, '_');
+    const path = `${folder}/${base}.html`;
+    const owner = files[path]?.src;
+    if (!owner || owner === src || depth === parents.length) return path;
+  }
+}
+
+// Delete every saved file. Unless `forget` is set, the records stay,
+// so a file rendered again gets its old name back.
+async function empty(forget) {
+  const { files = {} } = await browser.storage.local.get('files');
+  const saved = Object.values(files).filter(f => f.id);
+  for (const f of saved) {
+    await browser.downloads.removeFile(f.id).catch(() => {}); // already deleted by hand
+    await browser.downloads.erase({ id: f.id });
+    delete f.id;
+  }
+  await browser.storage.local.set({ files: forget ? {} : files });
   return saved.length;
 }
 
-// Markdown -> safe, highlighted HTML (GitHub-like)
-async function render(md, baseUrl) {
-  const doc = new DOMParser().parseFromString(marked.parse(md), 'text/html');
-  const body = doc.body;
+// ---------------------------------------------------------------------------
+// Rendering
 
+// Markdown -> safe, highlighted HTML (GitHub-like)
+async function renderMarkdown(md, baseUrl) {
+  const body = new DOMParser().parseFromString(marked.parse(md), 'text/html').body;
+
+  // Strip active content
   body.querySelectorAll('script,iframe,object,embed,form,style,link,meta,base').forEach(e => e.remove());
   for (const el of body.querySelectorAll('*')) {
     for (const { name, value } of [...el.attributes]) {
@@ -71,7 +112,7 @@ async function render(md, baseUrl) {
     }
   }
 
-  // Relative links/images -> absolute (so they work from the saved file too)
+  // Relative links/images -> absolute, so they work from the saved file too
   for (const [sel, attr] of [['img[src]', 'src'], ['a[href]', 'href']]) {
     for (const el of body.querySelectorAll(sel)) {
       const v = el.getAttribute(attr);
@@ -106,8 +147,7 @@ async function renderCode(text, file) {
   const label = hljs.getLanguage(res.language)?.name || 'Plain text';
   const rows = lines.map((l, i) =>
     `<div class="line" id="L${i + 1}"><a class="ln" href="#L${i + 1}">${i + 1}</a><span class="lc">${l}</span></div>`).join('');
-  return `<div class="code-header"><strong>${esc(file)}</strong>`
-    + ` · ${lines.length} lines · ${label}</div>`
+  return `<div class="code-header"><strong>${esc(file)}</strong> · ${lines.length} lines · ${label}</div>`
     + `<pre class="code-lines hljs" style="--ln-width:${String(lines.length).length}ch">${rows}</pre>`;
 }
 
@@ -124,26 +164,27 @@ function splitLines(html) {
   return lines;
 }
 
-// Language from file extension (or name, e.g. Dockerfile); loads all grammars on first miss.
+// Language from the file extension, or the name for files like "Dockerfile".
 async function findLanguage(file) {
-  const f = file.toLowerCase();
-  const key = f.includes('.') ? f.split('.').pop() : f;
+  const key = extOf(file) || file.toLowerCase();
   if (!hljs.getLanguage(key)) await loadAllLanguages();
   return hljs.getLanguage(key) ? key : null;
 }
 
+// The 36 common languages ship in highlight.min.js; the rest load once, on first need.
 let languagesLoaded;
 function loadAllLanguages() {
-  const load = l => new Promise(ok => {
+  const load = l => new Promise(done => {
     const s = document.createElement('script');
     s.src = `lib/languages/${l}.min.js`;
-    s.onload = s.onerror = ok;
+    s.onload = s.onerror = done;
     document.head.append(s);
   });
   return (languagesLoaded ??= Promise.all(HLJS_LANGUAGES.map(load)));
 }
 
-function page(title, body, style, cls = '') {
+// Self-contained page: all CSS inlined, so the saved file works on its own.
+function page(title, body, style, cls) {
   return `<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -154,7 +195,8 @@ ${body}
 </article></body></html>`;
 }
 
-async function css() {
+// All page CSS, loaded once at startup.
+const css = (async () => {
   const get = p => fetch(browser.runtime.getURL(p)).then(r => r.text());
   const [gh, light, dark, own] = await Promise.all(
     ['lib/github-markdown.css', 'lib/hljs-github.min.css', 'lib/hljs-github-dark.min.css', 'page.css'].map(get));
@@ -162,4 +204,4 @@ async function css() {
 @media (prefers-color-scheme: light) { ${light} }
 @media (prefers-color-scheme: dark) { ${dark} }
 ${own}`;
-}
+})();

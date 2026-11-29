@@ -23,9 +23,12 @@ Saved files are sorted by extension:
 └── other/  Dockerfile.html   (no extension)
 ```
 
+If two different files share a name, the newer one gets its parent folder as a prefix: `md/my-project__README.html`. Rendering the same file again always overwrites its own copy. Tab Render remembers which file got which name.
+
 The popup also has:
 - **Save to Downloads/…**: the base folder name.
 - **Empty folder**: deletes every file the add-on saved.
+- **Also forget file names**: when ticked, Empty also clears the name records, so the next files start with plain names again.
 
 ## Install
 

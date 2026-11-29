@@ -12,15 +12,16 @@ $('dir').onchange = () => {
   browser.storage.local.set({ dir });
 };
 
-$('preview').onclick = async () => {
+$('render').onclick = async () => {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   try {
-    await browser.runtime.sendMessage({ cmd: 'preview', tabId: tab.id });
+    await browser.runtime.sendMessage({ cmd: 'render', tabId: tab.id });
     window.close();
   } catch (e) { say(e.message); }
 };
 
 $('empty').onclick = async () => {
-  const n = await browser.runtime.sendMessage({ cmd: 'empty' });
-  say(`Removed ${n} file(s).`);
+  const forget = $('forget').checked;
+  const n = await browser.runtime.sendMessage({ cmd: 'empty', forget });
+  say(`Removed ${n} file(s)${forget ? ' and forgot their names' : ''}.`);
 };

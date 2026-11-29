@@ -14,7 +14,7 @@
     "default_popup": "popup.html"
   },
   "commands": {
-    "preview": {
+    "render": {
       "suggested_key": { "default": "Alt+Shift+R" },
       "description": "Render the current tab"
     }
