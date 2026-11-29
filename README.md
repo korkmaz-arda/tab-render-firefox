@@ -2,12 +2,12 @@
 
 Renders the current tab GitHub-style, saves the HTML, and opens the result in a new tab to the right.
 
-- 📝 **Markdown** (`.md`): GitHub CSS, tables, task lists, heading anchors
-- 🧑‍💻 **Code** (`.py`, `.rs`, `Dockerfile`, …): GitHub-style file view with line numbers and `#L42` line links
-- 🎨 All 193 highlight.js languages, light and dark themes
-- 🖥️ Local rendering. No network calls.
-- 📁 Saves to `~/Downloads/tab-render/<ext>/`. Works with Snap Firefox.
-- 🧹 One button empties it all.
+- **Markdown** (`.md`): GitHub CSS, tables, task lists, heading anchors
+- **Code** (`.py`, `.rs`, `Dockerfile`, …): GitHub-style file view with line numbers and `#L42` line links
+- 192 code languages (all of highlight.js), light and dark themes. See [SUPPORTED_TYPES.md](SUPPORTED_TYPES.md).
+- Local rendering. No network calls.
+- Saves to `~/Downloads/tab-render/<ext>/`. Works with Snap Firefox.
+- One button empties it all.
 
 ## Use
 
@@ -45,7 +45,7 @@ Release Firefox only installs signed add-ons. Pick one:
   zip -r ../tab-render.xpi . -x '.git/*'
   ```
 
-### ⚠️ One-time setting for local files
+### One-time setting for local files
 
 Firefox 153 and later block extensions from local files by default. Turn on access once:
 
@@ -56,23 +56,9 @@ Firefox 153 and later block extensions from local files by default. Turn on acce
 - Firefox's rule: files can only go inside **Downloads**. Absolute paths like `/tmp` aren't allowed.
 - **Empty folder** deletes the files but leaves the empty subfolders. Firefox can't remove folders.
 - **Empty folder** only deletes files the add-on saved and that are still in Firefox's download history.
-- The language comes from the file extension or name. If that fails, highlight.js guesses from the content.
 - Raw HTML in Markdown is sanitized: no scripts, iframes, or `on*` handlers.
-- Some local files aren't shown by Firefox at all (it offers to download them, e.g. `.sh`), so they can't be rendered.
 - Relative image paths are made absolute. Local (`file://`) images may not load in the preview tab. Open the saved `.html` to see them.
-
-## Files
-
-```
-manifest.json            permissions, popup, shortcut
-background.js            render → save → open tab, empty folder
-popup.html/js            the small UI
-preview.html/js          shows the rendered page
-page.css                 page and code-view layout
-languages.js             list of extra languages (generated)
-lib/                     vendored, unmodified libraries
-scripts/update-libs.sh   re-downloads lib/ at pinned versions
-```
+- To update the bundled libraries, run `scripts/update-libs.sh`.
 
 ## Credits and licenses
 
