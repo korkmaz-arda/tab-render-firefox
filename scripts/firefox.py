@@ -26,8 +26,8 @@ def find_firefox():
 
 
 def is_snap(exe):
-    path = Path(exe).resolve()
-    return '/snap/' in str(path) or b'snap' in path.read_bytes()[:4096]  # Ubuntu's wrapper script
+    path = Path(exe).resolve()  # /snap/bin/firefox resolves to snapd itself, so check both
+    return '/snap/' in f'{exe} {path}' or b'snap' in path.read_bytes()[:4096]  # Ubuntu's wrapper script
 
 
 def free_port():
