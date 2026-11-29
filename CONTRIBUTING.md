@@ -42,7 +42,10 @@ GitHub Actions runs `make` on every push and pull request:
 
 ## Releases
 
-1. Bump `version` in `manifest.json` and commit.
+Add each notable change to the **Unreleased** section of `CHANGELOG.md` as you go.
+
+
+1. In `CHANGELOG.md`, turn **Unreleased** into the new version with today's date. Bump `version` in `manifest.json`. Commit.
 2. Push a matching tag:
 
    ```sh

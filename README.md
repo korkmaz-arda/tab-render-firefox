@@ -69,6 +69,10 @@ make check   # lint, tests, build
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, CI and releases.
 
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Credits and licenses
 
 - [marked](https://github.com/markedjs/marked) v18.3.0 (MIT), with [marked-alert](https://github.com/bent10/marked-extensions) v2.1.2 (MIT)

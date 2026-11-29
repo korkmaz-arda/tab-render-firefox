@@ -1,0 +1,49 @@
+# Changelog
+
+Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- **Open folder** button: opens the save folder in your file manager, with `index.html` selected, a list of every saved file.
+- Math: `$…$` and `$$…$$`, rendered with KaTeX. Saved files carry their own math fonts.
+- Mermaid diagrams in ` ```mermaid ` blocks.
+- GitHub alerts: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`.
+- **Copy** button on code blocks, in the preview tab and in saved files.
+- Auto-refresh: edit a local file and its open preview updates within 2 seconds, keeping the scroll position.
+- When the keyboard shortcut fails, the toolbar icon shows a red **!** with the reason as its tooltip.
+
+### Changed
+- Markdown HTML is sanitized with DOMPurify instead of a homemade filter.
+- **Empty folder** also removes `index.html`.
+
+### Fixed
+- Local files didn't render on Firefox 140–152 (including ESR).
+
+## [1.0.2] - 2026-11-29
+
+### Added
+- Automatic updates: Firefox finds new versions through GitHub Releases.
+
+### Fixed
+- **Empty folder** could miss a file that was still being saved.
+
+## [1.0.1] - 2026-11-29
+
+### Fixed
+- Local `.js` files and any other file Firefox shows as plain text now render, whatever their file type.
+- Clear error messages for built-in viewers (JSON, PDF) and for HTML pages.
+
+## [1.0.0] - 2026-11-29
+
+### Added
+- Renders Markdown and code tabs GitHub-style, saves the HTML to `Downloads/tab-render/<ext>/` and opens it in the next tab.
+- Code view with line numbers and `#L42` links, all 192 highlight.js languages, light and dark themes.
+- Name clashes get the parent folder as a prefix (`proj__README.html`), only when needed.
+- **Empty folder**, optionally also forgetting the remembered file names.
+- Keyboard shortcut **Alt+Shift+R**.
+
+[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.2
+[1.0.1]: https://github.com/korkmaz-arda/tab-render-firefox/commits/b5bff7e
+[1.0.0]: https://github.com/korkmaz-arda/tab-render-firefox/commits/f3394c6
