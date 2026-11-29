@@ -1,0 +1,21 @@
+/* Page layout, as recommended by github-markdown-css */
+:root { color-scheme: light dark; }
+body { margin: 0; background: #fff; }
+@media (prefers-color-scheme: dark) { body { background: #0d1117; } }
+.markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 45px; }
+@media (max-width: 767px) { .markdown-body { padding: 15px; } }
+/* hljs themes set their own background; let GitHub's pre background win */
+.markdown-body pre code.hljs { background: transparent; padding: 0; }
+
+/* Code view: GitHub-style file view */
+.markdown-body.code-view { max-width: none; }
+.code-header { padding: 8px 16px; font-size: 14px; background: var(--bgColor-muted);
+  border: 1px solid var(--borderColor-default); border-bottom: 0; border-radius: 6px 6px 0 0; }
+.markdown-body pre.code-lines { margin: 0; padding: 8px 0; tab-size: 4;
+  border: 1px solid var(--borderColor-default); border-radius: 0 0 6px 6px; }
+.code-lines .line { display: flex; min-height: 1lh; }
+.code-lines .ln { flex: none; width: var(--ln-width); padding: 0 16px; text-align: right;
+  color: var(--fgColor-muted); text-decoration: none; user-select: none; }
+.code-lines .ln:hover { color: var(--fgColor-default); }
+.code-lines .lc { white-space: pre; padding-right: 16px; }
+.code-lines .line:target { background: var(--bgColor-attention-muted); }
