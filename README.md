@@ -42,11 +42,8 @@ The popup also has:
 
 Release Firefox only installs signed add-ons. Pick one:
 
-- **Self-sign (free, private):** upload to [addons.mozilla.org](https://addons.mozilla.org/developers/) as *"On your own"* (unlisted). You get back a signed `.xpi`. Open it in Firefox to install.
-- **Developer Edition / Nightly / ESR:** set `xpinstall.signatures.required` to `false` in `about:config`, then install the zip:
-  ```sh
-  zip -r ../tab-render.xpi . -x '.git/*'
-  ```
+- **Self-sign (free, private):** build the zip with `scripts/build.sh` and upload it to [addons.mozilla.org](https://addons.mozilla.org/developers/) as *"On your own"* (unlisted). You get back a signed `.xpi`. Open it in Firefox to install.
+- **Developer Edition / Nightly / ESR:** set `xpinstall.signatures.required` to `false` in `about:config`, then install the zip made by `scripts/build.sh`.
 
 ### One-time setting for local files
 
