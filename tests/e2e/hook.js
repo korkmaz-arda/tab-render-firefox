@@ -5,7 +5,7 @@
   const report = [];
   for (const [action, arg] of E2E.steps) {
     try {
-      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(() => empty(arg)), index: indexPath }[action];
+      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(() => empty(arg)), index: indexPath, live: liveFile }[action];
       report.push(await run(E2E.base + arg));
     } catch (e) {
       report.push(`ERROR: ${e.message}`);
@@ -40,6 +40,21 @@ async function indexPath() {
   await serially(writeIndex);
   const { index } = await browser.storage.local.get('index');
   return index.path.replace(`${DEFAULT_DIR}/`, '');
+}
+
+// Auto-refresh on a real local file: render the file:// tab test.py opened (Downloads/live.md),
+// overwrite the file and wait for the preview tab to show the new version.
+async function liveFile() {
+  const tab = (await browser.tabs.query({})).find(t => t.url === E2E.live);
+  await renderTab(tab.id);
+  if (![...watched.values()].some(w => w.tabId === tab.id)) return 'not watched';
+  await download('# Version 2\n', 'live.md');
+  const heading = () => browser.extension.getViews({ type: 'tab' }).map(v => v.document.querySelector('h1')?.textContent);
+  for (let i = 0; i < 40; i++) {
+    if (heading().includes('Version 2')) return 'refreshed';
+    await new Promise(r => setTimeout(r, 250));
+  }
+  return `preview still shows ${heading()}`;
 }
 
 // Render like the toolbar button would, and return where it was saved.

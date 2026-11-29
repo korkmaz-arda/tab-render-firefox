@@ -8,6 +8,7 @@ MARKED=18.3.0
 GHCSS=5.9.0
 HLJS=11.12.0
 DOMPURIFY=3.5.0
+MARKED_ALERT=2.1.2
 KATEX=0.18.11           # marked-katex-extension supports < 0.19
 MARKED_KATEX=5.1.13
 MERMAID=11.17.2         # v12 is 5.7 MB, v11 3.5 MB
@@ -19,6 +20,7 @@ get() { curl -sfL --retry 3 -o "$2" "$1"; }
 mkdir -p lib/languages lib/katex/fonts LICENSES
 get "$CDN/marked@$MARKED/lib/marked.umd.js"                 lib/marked.umd.js
 get "$CDN/dompurify@$DOMPURIFY/dist/purify.js"               lib/purify.js
+get "$CDN/marked-alert@$MARKED_ALERT/dist/index.umd.js"      lib/marked-alert.umd.js
 get "$CDN/github-markdown-css@$GHCSS/github-markdown.css"   lib/github-markdown.css
 get "$H/highlight.min.js"                                   lib/highlight.min.js
 get "$H/styles/github.min.css"                              lib/hljs-github.min.css
@@ -26,6 +28,7 @@ get "$H/styles/github-dark.min.css"                         lib/hljs-github-dark
 get "$CDN/marked@$MARKED/LICENSE"                           LICENSES/marked.LICENSE
 get "$CDN/github-markdown-css@$GHCSS/license"               LICENSES/github-markdown-css.LICENSE
 get "$CDN/dompurify@$DOMPURIFY/LICENSE"                     LICENSES/dompurify.LICENSE
+get "https://raw.githubusercontent.com/bent10/marked-extensions/main/license" LICENSES/marked-alert.LICENSE  # not in the npm package
 get "$H/LICENSE"                                            LICENSES/highlight.js.LICENSE
 
 # Math and diagrams: loaded only when a file needs them

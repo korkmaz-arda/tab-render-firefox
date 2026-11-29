@@ -55,6 +55,7 @@ class Firefox:
             'browser.download.useDownloadDir': True,
             'browser.shell.checkDefaultBrowser': False,
             'datareporting.policy.dataSubmissionEnabled': False,
+            'extensions.webextensions.fileSchemeAccess.requireOptIn': False,  # file:// without the per-add-on toggle
         }
         (profile / 'user.js').write_text(''.join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in prefs.items()))
 

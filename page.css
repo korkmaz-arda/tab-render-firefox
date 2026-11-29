@@ -23,3 +23,13 @@ body { margin: 0; background: #fff; }
 /* Mermaid diagrams: drawn in light colors, so give them a light card in dark mode too */
 .markdown-body .mermaid { margin-bottom: 16px; padding: 16px; overflow: auto; text-align: center;
   background: #fff; border-radius: 6px; }
+
+/* Copy buttons: top right of each code block on hover, always in the code-view header */
+.markdown-body .code-block { position: relative; }
+.markdown-body .copy { font: 12px/1 system-ui, sans-serif; padding: 5px 8px; cursor: pointer;
+  color: var(--fgColor-default); background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default); border-radius: 6px; }
+.markdown-body .copy:hover { background: var(--bgColor-muted); }
+.markdown-body .code-block .copy { position: absolute; top: 8px; right: 8px; opacity: 0; }
+.markdown-body .code-block:hover .copy, .markdown-body .code-block .copy:focus { opacity: 1; }
+.code-header .copy { float: right; margin-top: -3px; }

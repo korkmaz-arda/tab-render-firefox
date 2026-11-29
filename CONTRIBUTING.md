@@ -28,7 +28,7 @@ To try your changes: `about:debugging#/runtime/this-firefox` → **Load Temporar
 
 Tests run in headless Firefox, driven through Marionette, Firefox's built-in remote control. Set `FIREFOX=/path/to/firefox` to choose a binary; Snap Firefox is detected automatically.
 
-End-to-end tests install a copy of the add-on with a test hook and serve `tests/fixtures/` over local HTTP. They don't cover `file://` tabs, because the local-files permission can't be switched on in a test run.
+End-to-end tests install a copy of the add-on with a test hook and serve `tests/fixtures/` over local HTTP. The auto-refresh step uses a real `file://` tab: the test profile turns off Firefox's per-add-on opt-in for local files.
 
 ## CI
 

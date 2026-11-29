@@ -11,7 +11,8 @@ test('code: HTML in the source stays escaped', async () => {
 
 test('code: header, line count and #L anchors', async () => {
   const body = await renderFile('a = 1\nb = 2\nc = 3\n', 'app.py');
-  eq(body.querySelector('.code-header').textContent, 'app.py · 3 lines · Python');
+  const header = body.querySelector('.code-header');
+  eq(header.textContent.replace(header.querySelector('.copy').textContent, ''), 'app.py · 3 lines · Python');
   eq([...body.querySelectorAll('.line')].map(l => l.id), ['L1', 'L2', 'L3']);
   eq(body.querySelector('#L2 .ln').getAttribute('href'), '#L2');
 });

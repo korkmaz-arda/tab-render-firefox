@@ -4,6 +4,8 @@
 const MD_EXT = /\.(md|markdown|mdown|mkd)$/i;
 const ROOT = new URL('.', document.currentScript.src); // folder of this file, for lib/ paths
 
+marked.use(markedAlert()); // GitHub alerts: > [!NOTE], > [!WARNING], …
+
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const extOf = file => (file.includes('.') ? file.split('.').pop().toLowerCase() : '');
 
@@ -57,6 +59,15 @@ async function renderMarkdown(md, baseUrl) {
   const seen = {};
   body.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h => (h.id = slugify(h.textContent, seen)));
 
+  // Copy button on each code block (copy.js does the copying)
+  for (const pre of body.querySelectorAll('pre')) {
+    const block = body.ownerDocument.createElement('div');
+    block.className = 'code-block';
+    block.innerHTML = COPY_BUTTON;
+    pre.replaceWith(block);
+    block.append(pre);
+  }
+
   return body.innerHTML;
 }
 
@@ -83,7 +94,7 @@ async function renderCode(text, file) {
   const label = hljs.getLanguage(res.language)?.name || 'Plain text';
   const rows = lines.map((l, i) =>
     `<div class="line" id="L${i + 1}"><a class="ln" href="#L${i + 1}">${i + 1}</a><span class="lc">${l}</span></div>`).join('');
-  return `<div class="code-header"><strong>${esc(file)}</strong> · ${lines.length} lines · ${label}</div>`
+  return `<div class="code-header"><strong>${esc(file)}</strong> · ${lines.length} lines · ${label}${COPY_BUTTON}</div>`
     + `<pre class="code-lines hljs" style="--ln-width:${String(lines.length).length}ch">${rows}</pre>`;
 }
 
@@ -174,8 +185,10 @@ const loadScript = path => new Promise(done => {
 // ---------------------------------------------------------------------------
 // Page
 
-// Self-contained page: all CSS inlined, so the saved file works on its own.
-function page(title, body, style, cls) {
+const COPY_BUTTON = '<button class="copy" type="button">Copy</button>';
+
+// Self-contained page: CSS and copy.js inlined, so the saved file works on its own.
+function page(title, body, style, cls, script = '') {
   return `<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -183,5 +196,6 @@ function page(title, body, style, cls) {
 <style>${style}</style>
 </head><body><article class="markdown-body ${cls}">
 ${body}
-</article></body></html>`;
+</article>
+<script>${script}</script></body></html>`;
 }

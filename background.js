@@ -30,9 +30,6 @@ function flag(tabId, error) {
 async function renderTab(tabId) {
   flag(tabId); // clear an earlier error
   const tab = await browser.tabs.get(tabId);
-  if (tab.url.startsWith('file:') && !(await browser.extension.isAllowedFileSchemeAccess())) {
-    throw new Error('Turn on "Access local files" in about:addons → Tab Render → Permissions.');
-  }
   // Firefox shows any text file (whatever its MIME type) as a page with a single <pre>.
   const read = browser.tabs.executeScript(tabId, {
     code: `(() => {
@@ -40,22 +37,56 @@ async function renderTab(tabId) {
       return [document.contentType, pre && document.contentType !== 'text/html' ? pre.textContent : null];
     })()`,
   });
-  // Built-in viewers (JSON, PDF, Reader view) can't be read by add-ons.
-  const [[type, text]] = await read.catch(() => { throw new Error('Firefox shows this tab in a built-in viewer, which add-ons can\'t read.'); });
+  // Unreadable: a local file without the Firefox 153+ opt-in, or a built-in viewer (JSON, PDF, Reader view).
+  // Only check the opt-in now: before Firefox 153 isAllowedFileSchemeAccess() is always false.
+  const [[type, text]] = await read.catch(async () => {
+    throw new Error(tab.url.startsWith('file:') && !(await browser.extension.isAllowedFileSchemeAccess())
+      ? 'Turn on "Access local files" in about:addons → Tab Render → Permissions.'
+      : 'Firefox shows this tab in a built-in viewer, which add-ons can\'t read.');
+  });
   if (text === null) throw new Error('Not a text tab: Firefox shows this file as a page, not as plain text.');
 
-  const file = decodeURIComponent(new URL(tab.url).pathname.split('/').pop()) || 'index';
-  const { isMd, name, category } = classify(file, type);
-  const body = isMd ? await renderMarkdown(text, tab.url) : await renderCode(text, file);
-  const style = (await css) + (body.includes('class="katex') ? await mathCss() : '');
-  const html = page(file, body, style, isMd ? '' : 'code-view');
-  const id = await serially(() => save(html, tab.url, category, name));
-
-  pages.set(String(id), html);
-  if (pages.size > 20) pages.delete(pages.keys().next().value);
-  await browser.tabs.create({
-    url: `preview.html?k=${id}`, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId,
+  const key = await renderAndSave(tab.url, type, text);
+  const preview = await browser.tabs.create({
+    url: `preview.html?k=${key}`, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId,
   });
+  if (tab.url.startsWith('file:')) watched.set(preview.id, { tabId, url: tab.url, type, text });
+}
+
+// Render `text` (the content of `url`), save it, and keep it for preview tabs. Returns the preview key.
+async function renderAndSave(url, type, text) {
+  const file = decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'index';
+  const { isMd, name, category } = classify(file, type);
+  const body = isMd ? await renderMarkdown(text, url) : await renderCode(text, file);
+  const style = (await css) + (body.includes('class="katex') ? await mathCss() : '');
+  const html = page(file, body, style, isMd ? '' : 'code-view', await copyJs);
+  const id = String(await serially(() => save(html, url, category, name)));
+  pages.set(id, html);
+  if (pages.size > 20) pages.delete(pages.keys().next().value);
+  return id;
+}
+
+// ---------------------------------------------------------------------------
+// Auto-refresh: while a preview of a local file is open, re-read the file every 2 s
+// (from its original tab) and redraw the preview when it changed. Web URLs aren't polled.
+
+const watched = new Map(); // preview tab id -> { tabId, url, type, text } of the source tab
+setInterval(() => watched.forEach(refresh), 2000);
+browser.tabs.onRemoved.addListener(closed => {
+  for (const [preview, w] of watched) if (preview === closed || w.tabId === closed) watched.delete(preview);
+});
+
+async function refresh(w, preview) {
+  if (w.busy) return;
+  w.busy = true;
+  try {
+    if ((await browser.tabs.get(w.tabId)).url !== w.url) return watched.delete(preview); // tab moved on
+    const [text] = await browser.tabs.executeScript(w.tabId, { code: 'fetch(location.href, { cache: "no-store" }).then(r => r.text())' });
+    if (text === w.text) return;
+    w.text = text;
+    browser.runtime.sendMessage({ cmd: 'show', tabId: preview, key: await renderAndSave(w.url, w.type, text) });
+  } catch {} // file gone or unreadable: try again next time
+  finally { w.busy = false; }
 }
 
 // ---------------------------------------------------------------------------
@@ -137,6 +168,8 @@ async function empty(forget) {
   await browser.storage.local.remove('index');
   return saved.length;
 }
+
+const copyJs = fetch(browser.runtime.getURL('copy.js')).then(r => r.text());
 
 // All page CSS, loaded once at startup.
 const css = (async () => {

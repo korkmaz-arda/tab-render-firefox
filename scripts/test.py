@@ -55,6 +55,7 @@ SCENARIO = [
     ('empty', True, 1),                            # delete files and names
     ('render', 'a/README.md', 'md/README.html'),   # names forgotten
     ('render', 'extras.md', 'md/extras.html'),     # math and a diagram
+    ('live', '', 'refreshed'),                     # a real file:// tab: edit the file, preview follows
     ('index', '', 'index.html'),                   # lists only what's left
 ]
 
@@ -97,7 +98,12 @@ def e2e():
         shutil.copytree(ROOT, addon, ignore=shutil.ignore_patterns('.*', 'dist', 'scripts', 'tests'))
         shutil.copy(ROOT / 'tests/e2e/hook.js', addon / 'e2e-hook.js')
         steps = [[action, arg] for action, arg, _ in SCENARIO]
-        (addon / 'e2e-config.js').write_text(f'const E2E = {json.dumps({"base": base, "steps": steps})};\n')
+        # Add-ons can't open file:// tabs, so open the local file for the auto-refresh step here.
+        live = ff.downloads / 'live.md'
+        live.write_text('# Version 1\n')
+        ff.navigate(live.as_uri())
+        config = {'base': base, 'live': live.as_uri(), 'steps': steps}
+        (addon / 'e2e-config.js').write_text(f'const E2E = {json.dumps(config)};\n')
         manifest = json.loads((addon / 'manifest.json').read_text())
         manifest['permissions'].append('<all_urls>')
         manifest['background']['scripts'] += ['e2e-config.js', 'e2e-hook.js']
@@ -108,7 +114,7 @@ def e2e():
         out = ff.downloads / 'tab-render'
         on_disk = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
         read = lambda p: (out / p).read_text() if (out / p).exists() else ''
-        last_file, extras, index = read('md/README.html'), read('md/extras.html'), read('index.html')
+        last_file, extras, live, index = (read(p) for p in ('md/README.html', 'md/extras.html', 'md/live.html', 'index.html'))
 
     passed = True
     for (action, arg, expected), got in zip(SCENARIO, report):
@@ -117,8 +123,11 @@ def e2e():
         print(f"{'ok  ' if good else 'FAIL'} {action} {arg}: {got}" + ('' if good else f'  (expected {expected})'))
 
     checks = {
-        'only the last two renders and index.html are left': (on_disk == ['index.html', 'md/README.html', 'md/extras.html'], f'found {on_disk}'),
-        'index.html links exactly those two': (re.findall(r'href="([^"#]+)"', index) == ['md/README.html', 'md/extras.html'], f'found {re.findall(r"href=.([^ ]+)", index)}'),
+        'only the last three renders and index.html are left':
+            (on_disk == ['index.html', 'md/README.html', 'md/extras.html', 'md/live.html'], f'found {on_disk}'),
+        'index.html links exactly those three':
+            (re.findall(r'href="([^"#]+)"', index) == ['md/README.html', 'md/extras.html', 'md/live.html'], f'found {re.findall(r"href=.([^ ]+)", index)}'),
+        'the saved file was refreshed too': ('Version 2' in live, 'still the old version'),
         'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
         'math rendered, fonts inside the file': ('class="katex' in extras and 'data:font/woff2' in extras, 'no katex or fonts'),
         'diagram drawn with its labels': (re.search(r'<svg[^>]*viewBox="[-\d.]+ [-\d.]+ [1-9]', extras) and '>Render<' in extras, 'no svg, empty size or labels'),
