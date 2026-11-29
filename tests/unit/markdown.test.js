@@ -10,6 +10,13 @@ test('markdown: removes scripts, inline handlers and javascript: links', async (
   ok(!body.querySelector('[href^="javascript"]'), 'javascript: link kept');
 });
 
+test('sanitize: drops frames, forms, styles and encoded javascript: URLs', () => {
+  const body = sanitize('<iframe src="x"></iframe><form><input></form><style>*{}</style>'
+    + '<a href="jav&#x09;ascript:alert(1)">a</a><svg><a href="javascript:alert(1)"><text>b</text></a></svg>');
+  ok(!body.querySelector('iframe, form, style'), 'frame, form or style kept');
+  ok(![...body.querySelectorAll('a')].some(a => /script/i.test(a.getAttribute('href') ?? '')), 'javascript: link kept');
+});
+
 test('markdown: relative links and images become absolute, #anchors stay', async () => {
   const body = await renderMd('[doc](other.md) ![pic](img/a.png) [top](#intro)');
   const [doc, top] = body.querySelectorAll('a');

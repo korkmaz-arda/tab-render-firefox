@@ -36,8 +36,7 @@ function freePath(folder, name, src, files) {
 
 // Markdown -> safe, highlighted HTML (GitHub-like)
 async function renderMarkdown(md, baseUrl) {
-  const body = new DOMParser().parseFromString(marked.parse(md), 'text/html').body;
-  sanitize(body);
+  const body = sanitize(marked.parse(md));
 
   // Relative links/images -> absolute, so they work from the saved file too
   for (const [sel, attr] of [['img[src]', 'src'], ['a[href]', 'href']]) {
@@ -59,15 +58,9 @@ async function renderMarkdown(md, baseUrl) {
   return body.innerHTML;
 }
 
-// Remove active content: scripts, frames, inline handlers, javascript: URLs.
-function sanitize(body) {
-  body.querySelectorAll('script,iframe,object,embed,form,style,link,meta,base').forEach(e => e.remove());
-  for (const el of body.querySelectorAll('*')) {
-    for (const { name, value } of [...el.attributes]) {
-      if (name.startsWith('on') || /^\s*javascript:/i.test(value)) el.removeAttribute(name);
-    }
-  }
-}
+// HTML -> <body> without active content (scripts, frames, handlers, javascript: URLs),
+// forms or page-wide styles. Done by DOMPurify.
+const sanitize = html => DOMPurify.sanitize(html, { RETURN_DOM: true, FORBID_TAGS: ['style', 'form'] });
 
 // GitHub-style heading anchor; `seen` numbers repeats: "intro", "intro-1", …
 function slugify(text, seen) {

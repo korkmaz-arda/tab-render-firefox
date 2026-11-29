@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 MARKED=18.3.0
 GHCSS=5.9.0
 HLJS=11.12.0
+DOMPURIFY=3.5.0
 CDN=https://cdn.jsdelivr.net/npm
 H="$CDN/@highlightjs/cdn-assets@$HLJS"
 
@@ -14,12 +15,14 @@ get() { curl -sfL --retry 3 -o "$2" "$1"; }
 
 mkdir -p lib/languages LICENSES
 get "$CDN/marked@$MARKED/lib/marked.umd.js"                 lib/marked.umd.js
+get "$CDN/dompurify@$DOMPURIFY/dist/purify.js"               lib/purify.js
 get "$CDN/github-markdown-css@$GHCSS/github-markdown.css"   lib/github-markdown.css
 get "$H/highlight.min.js"                                   lib/highlight.min.js
 get "$H/styles/github.min.css"                              lib/hljs-github.min.css
 get "$H/styles/github-dark.min.css"                         lib/hljs-github-dark.min.css
 get "$CDN/marked@$MARKED/LICENSE"                           LICENSES/marked.LICENSE
 get "$CDN/github-markdown-css@$GHCSS/license"               LICENSES/github-markdown-css.LICENSE
+get "$CDN/dompurify@$DOMPURIFY/LICENSE"                     LICENSES/dompurify.LICENSE
 get "$H/LICENSE"                                            LICENSES/highlight.js.LICENSE
 
 # Extra languages: every language file minus the ones already in highlight.min.js

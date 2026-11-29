@@ -64,7 +64,7 @@ Firefox 153 and later block extensions from local files by default. Turn on acce
 - Firefox's rule: files can only go inside **Downloads**. Absolute paths like `/tmp` aren't allowed.
 - **Empty folder** deletes the files but leaves the empty subfolders. Firefox can't remove folders.
 - **Empty folder** only deletes files the add-on saved and that are still in Firefox's download history.
-- Raw HTML in Markdown is sanitized: no scripts, iframes, or `on*` handlers.
+- Raw HTML in Markdown is sanitized with DOMPurify: no scripts, iframes, forms or `on*` handlers.
 - Relative image paths are made absolute. Local (`file://`) images may not load in the preview tab. Open the saved `.html` to see them.
 
 ## Development
@@ -80,6 +80,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, CI and releases.
 ## Credits and licenses
 
 - [marked](https://github.com/markedjs/marked) v18.3.0 (MIT)
+- [DOMPurify](https://github.com/cure53/DOMPurify) v3.5.0 (Apache-2.0 or MPL-2.0)
 - [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) v5.9.0 (MIT)
 - [highlight.js](https://github.com/highlightjs/highlight.js) v11.12.0 (BSD-3-Clause), including all language files
 - Inspired by [MarkdownPreview](https://github.com/facelessuser/MarkdownPreview) for Sublime Text.
