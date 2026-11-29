@@ -8,6 +8,7 @@ const pages = new Map(); // preview key -> html (last 20 kept, so a reload still
 browser.runtime.onMessage.addListener(msg => {
   if (msg.cmd === 'render') return renderTab(msg.tabId);
   if (msg.cmd === 'empty') return serially(() => empty(msg.forget));
+  if (msg.cmd === 'open') return serially(writeIndex).then(id => browser.downloads.show(id));
   if (msg.cmd === 'get') return Promise.resolve(pages.get(msg.key));
 });
 
@@ -69,14 +70,39 @@ const serially = fn => (queue = queue.catch(() => {}).then(fn));
 async function save(html, src, category, name) {
   const { dir = DEFAULT_DIR, files = {} } = await browser.storage.local.get(['dir', 'files']);
   const path = freePath(`${dir}/${category}`, name, src, files);
+  const id = await download(html, path);
+  const old = files[path]?.id;
+  if (old) browser.downloads.erase({ id: old }); // one history entry per file
+  files[path] = { src, id };
+  await browser.storage.local.set({ files });
+  return id;
+}
+
+// "Open folder": Firefox can only open the folder of a file it downloaded, so write
+// <dir>/index.html, a list of every saved file, for it to show. Returns its download id.
+async function writeIndex() {
+  const { dir = DEFAULT_DIR, files = {}, index } = await browser.storage.local.get(['dir', 'files', 'index']);
+  const items = Object.keys(files).filter(p => files[p].id && p.startsWith(`${dir}/`)).sort().map(p => {
+    const rel = p.slice(dir.length + 1);
+    return `<li><a href="${esc(rel.split('/').map(encodeURIComponent).join('/'))}">${esc(rel)}</a> · ${esc(files[p].src)}</li>`;
+  });
+  const body = `<h1>Tab Render</h1>${items.length ? `<ul>${items.join('')}</ul>` : '<p>No saved files.</p>'}`;
+  const path = `${dir}/index.html`;
+  const id = await download(page('Tab Render', body, await css, ''), path);
+  if (index) {
+    if (index.path !== path) await browser.downloads.removeFile(index.id).catch(() => {}); // folder was changed
+    browser.downloads.erase({ id: index.id });
+  }
+  await browser.storage.local.set({ index: { path, id } });
+  return id;
+}
+
+// Write `html` to Downloads/<path> and wait until it's on disk. Returns the download id.
+async function download(html, path) {
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
   try {
     const id = await browser.downloads.download({ url, filename: path, conflictAction: 'overwrite', saveAs: false });
     await written(id); // only finished files can be deleted later
-    const old = files[path]?.id;
-    if (old) browser.downloads.erase({ id: old }); // one history entry per file
-    files[path] = { src, id };
-    await browser.storage.local.set({ files });
     return id;
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -97,17 +123,18 @@ function written(id) {
   });
 }
 
-// Delete every saved file. Unless `forget` is set, the records stay,
-// so a file rendered again gets its old name back.
+// Delete every saved file and index.html. Unless `forget` is set, the records stay,
+// so a file rendered again gets its old name back. Returns the number of saved files deleted.
 async function empty(forget) {
-  const { files = {} } = await browser.storage.local.get('files');
+  const { files = {}, index } = await browser.storage.local.get(['files', 'index']);
   const saved = Object.values(files).filter(f => f.id);
-  for (const f of saved) {
+  for (const f of [...saved, index].filter(Boolean)) {
     await browser.downloads.removeFile(f.id).catch(() => {}); // already deleted by hand
     await browser.downloads.erase({ id: f.id });
     delete f.id;
   }
   await browser.storage.local.set({ files: forget ? {} : files });
+  await browser.storage.local.remove('index');
   return saved.length;
 }
 

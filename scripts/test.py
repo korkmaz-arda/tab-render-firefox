@@ -49,11 +49,13 @@ SCENARIO = [
     ('render', 'a/README.md', 'md/a__README.html'),  # name clash: parent folder added
     ('render', 'x/a/README.md', 'md/x__a__README.html'),  # second clash: one more folder
     ('render', 'README.md', 'md/README.html'),     # same source keeps its name
-    ('empty', False, 7),                           # delete files, keep names
+    ('index', '', 'index.html'),                   # "Open folder" writes a file list
+    ('empty', False, 7),                           # delete files (and index.html), keep names
     ('render', 'a/README.md', 'md/a__README.html'),  # name remembered
     ('empty', True, 1),                            # delete files and names
     ('render', 'a/README.md', 'md/README.html'),   # names forgotten
     ('render', 'extras.md', 'md/extras.html'),     # math and a diagram
+    ('index', '', 'index.html'),                   # lists only what's left
 ]
 
 # What Firefox reports for local files of these types.
@@ -106,7 +108,7 @@ def e2e():
         out = ff.downloads / 'tab-render'
         on_disk = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
         read = lambda p: (out / p).read_text() if (out / p).exists() else ''
-        last_file, extras = read('md/README.html'), read('md/extras.html')
+        last_file, extras, index = read('md/README.html'), read('md/extras.html'), read('index.html')
 
     passed = True
     for (action, arg, expected), got in zip(SCENARIO, report):
@@ -115,7 +117,8 @@ def e2e():
         print(f"{'ok  ' if good else 'FAIL'} {action} {arg}: {got}" + ('' if good else f'  (expected {expected})'))
 
     checks = {
-        'only the last two renders are left on disk': (on_disk == ['md/README.html', 'md/extras.html'], f'found {on_disk}'),
+        'only the last two renders and index.html are left': (on_disk == ['index.html', 'md/README.html', 'md/extras.html'], f'found {on_disk}'),
+        'index.html links exactly those two': (re.findall(r'href="([^"#]+)"', index) == ['md/README.html', 'md/extras.html'], f'found {re.findall(r"href=.([^ ]+)", index)}'),
         'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
         'math rendered, fonts inside the file': ('class="katex' in extras and 'data:font/woff2' in extras, 'no katex or fonts'),
         'diagram drawn with its labels': (re.search(r'<svg[^>]*viewBox="[-\d.]+ [-\d.]+ [1-9]', extras) and '>Render<' in extras, 'no svg, empty size or labels'),

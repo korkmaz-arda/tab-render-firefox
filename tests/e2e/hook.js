@@ -5,7 +5,7 @@
   const report = [];
   for (const [action, arg] of E2E.steps) {
     try {
-      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(() => empty(arg)) }[action];
+      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(() => empty(arg)), index: indexPath }[action];
       report.push(await run(E2E.base + arg));
     } catch (e) {
       report.push(`ERROR: ${e.message}`);
@@ -33,6 +33,13 @@ async function shortcutUrl(url) {
   await shortcut();
   const badge = await browser.browserAction.getBadgeText({ tabId: tab.id });
   return badge === '!' ? browser.browserAction.getTitle({ tabId: tab.id }) : 'no badge';
+}
+
+// Write index.html like "Open folder" does (without opening a file manager); return its path.
+async function indexPath() {
+  await serially(writeIndex);
+  const { index } = await browser.storage.local.get('index');
+  return index.path.replace(`${DEFAULT_DIR}/`, '');
 }
 
 // Render like the toolbar button would, and return where it was saved.

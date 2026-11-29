@@ -15,7 +15,7 @@ Renders the current tab GitHub-style, saves the HTML, and opens the result in a 
 - 192 code languages (all of highlight.js), light and dark themes. See [SUPPORTED_TYPES.md](SUPPORTED_TYPES.md).
 - Local rendering. No network calls.
 - Saves to `~/Downloads/tab-render/<ext>/`. Works with Snap Firefox.
-- One button empties it all.
+- One button opens the folder, one empties it.
 
 ## Use
 
@@ -35,7 +35,8 @@ If two different files share a name, the newer one gets its parent folder as a p
 
 The popup also has:
 - **Save to Downloads/…**: the base folder name.
-- **Empty folder**: deletes every file the add-on saved.
+- **Open folder**: opens it in your file manager, with `index.html` selected: a list of every saved file.
+- **Empty folder**: deletes every file the add-on saved, and `index.html`.
 - **Also forget file names**: when ticked, Empty also clears the name records, so the next files start with plain names again.
 
 ## Install
