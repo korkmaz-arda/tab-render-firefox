@@ -13,6 +13,8 @@ make build    # dist/tab-render-<version>.zip
 make libs     # re-download the vendored libraries
 ```
 
+To try your changes: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json`. It stays until Firefox restarts.
+
 ## Layout
 
 - `core.js`: rendering and naming logic, no extension APIs (unit-tested)

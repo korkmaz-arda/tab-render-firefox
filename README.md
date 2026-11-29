@@ -39,19 +39,7 @@ The popup also has:
 
 ## Install
 
-### Quick (temporary, removed when Firefox restarts)
-
-1. Go to `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…**.
-3. Pick `manifest.json` in this folder.
-
-### Permanent
-
-Release Firefox only installs signed add-ons. Pick one:
-
-- **Signed release:** download the `.xpi` from the [latest release](https://github.com/korkmaz-arda/tab-render-firefox/releases/latest) and open it in Firefox. It then updates itself when a new release comes out.
-- **Self-sign (free, private):** build the zip with `make build` and upload it to [addons.mozilla.org](https://addons.mozilla.org/developers/) as *"On your own"* (unlisted). You get back a signed `.xpi`. Open it in Firefox to install.
-- **Developer Edition / Nightly / ESR:** set `xpinstall.signatures.required` to `false` in `about:config`, then install the zip made by `make build`.
+Coming soon to [Firefox Add-ons](https://addons.mozilla.org/).
 
 ### One-time setting for local files
 
