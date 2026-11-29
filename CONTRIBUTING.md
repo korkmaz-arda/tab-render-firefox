@@ -48,5 +48,3 @@ GitHub Actions runs `make` on every push and pull request:
    ```
 
 The Release workflow tests the tag, signs it on AMO (unlisted) and publishes a GitHub Release with the signed `.xpi`.
-
-One-time setup: create API keys at addons.mozilla.org → Tools → Manage API Keys and add them as repo secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`.
