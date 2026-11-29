@@ -47,4 +47,4 @@ GitHub Actions runs `make` on every push and pull request:
    git tag v1.0.2 && git push origin v1.0.2
    ```
 
-The Release workflow tests the tag, signs it on AMO (unlisted) and publishes a GitHub Release with the signed `.xpi`.
+The Release workflow tests the tag, signs it on AMO (unlisted) and publishes a GitHub Release with the signed `.xpi` and `updates.json`. Installed copies find new releases through `update_url` in `manifest.json`, which points to the latest `updates.json`.
