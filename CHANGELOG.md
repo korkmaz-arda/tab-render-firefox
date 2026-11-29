@@ -4,6 +4,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-11-29
+
 ### Added
 - **Open folder** button: opens the save folder in your file manager, with `index.html` selected, a list of every saved file.
 - Math: `$…$` and `$$…$$`, rendered with KaTeX. Saved files carry their own math fonts.
@@ -43,7 +45,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 - **Empty folder**, optionally also forgetting the remembered file names.
 - Keyboard shortcut **Alt+Shift+R**.
 
-[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.3
 [1.0.2]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.2
 [1.0.1]: https://github.com/korkmaz-arda/tab-render-firefox/commits/b5bff7e
 [1.0.0]: https://github.com/korkmaz-arda/tab-render-firefox/commits/f3394c6
