@@ -18,9 +18,8 @@ jobs:
       - run: make test e2e
 
   snap:
-    name: Snap Firefox (experimental)
+    name: Snap Firefox
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - run: sudo snap install firefox

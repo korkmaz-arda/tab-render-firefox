@@ -1,0 +1,52 @@
+# Contributing
+
+## Setup
+
+Needs Python 3 (standard library only), `make`, `zip` and Firefox (regular or Snap).
+
+```sh
+make check    # everything below, as CI runs it
+make lint     # manifest, language list, repo rules
+make test     # core.js unit tests (also: open tests/run.html in Firefox)
+make e2e      # the real add-on: render, save, name clashes, empty
+make build    # dist/tab-render-<version>.zip
+make libs     # re-download the vendored libraries
+```
+
+## Layout
+
+- `core.js`: rendering and naming logic, no extension APIs (unit-tested)
+- `background.js`: browser glue: tabs, downloads, storage
+- `tests/unit/`: unit tests, run in `tests/run.html`
+- `tests/e2e/`, `tests/fixtures/`: end-to-end test hook and sample files
+- `scripts/`: test runner, linter, build and library update scripts
+- `lib/`: vendored libraries, unmodified. Update them with `make libs`, never edit by hand.
+
+## How the tests work
+
+Tests run in headless Firefox, driven through Marionette, Firefox's built-in remote control. Set `FIREFOX=/path/to/firefox` to choose a binary; Snap Firefox is detected automatically.
+
+End-to-end tests install a copy of the add-on with a test hook and serve `tests/fixtures/` over local HTTP. They don't cover `file://` tabs, because the local-files permission can't be switched on in a test run.
+
+## CI
+
+GitHub Actions runs `make` on every push and pull request:
+
+| Workflow | Runs |
+|---|---|
+| Tests | unit and end-to-end tests on Firefox release, ESR and Snap |
+| Lint | `make lint` and AMO's linter (`web-ext lint`) |
+| Build | the zip, kept as a download on the run page |
+
+## Releases
+
+1. Bump `version` in `manifest.json` and commit.
+2. Push a matching tag:
+
+   ```sh
+   git tag v1.0.2 && git push origin v1.0.2
+   ```
+
+The Release workflow tests the tag, signs it on AMO (unlisted) and publishes a GitHub Release with the signed `.xpi`.
+
+One-time setup: create API keys at addons.mozilla.org → Tools → Manage API Keys and add them as repo secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`.

@@ -69,27 +69,13 @@ Firefox 153 and later block extensions from local files by default. Turn on acce
 
 ## Development
 
-Everything runs locally with bash, python3 (standard library only), `zip` and Firefox. No Node.
+Needs Python 3, `make`, `zip` and Firefox.
 
 ```sh
-make check    # lint + unit tests + end-to-end tests + build
-make test     # core.js unit tests (also: open tests/run.html in Firefox)
-make e2e      # the real add-on in headless Firefox: render, save, name clashes, empty
-make build    # dist/tab-render-<version>.zip
-make libs     # re-download the vendored libraries
+make check   # lint, tests, build
 ```
 
-Tests drive headless Firefox through Marionette, its built-in remote control. Snap Firefox is detected automatically. End-to-end tests serve the files over local HTTP, since the local-files permission can't be switched on in a test run.
-
-CI (GitHub Actions) runs the same `make` targets on Firefox release and ESR (and Snap, experimental), plus AMO's own linter (`web-ext lint`).
-
-**Release:** bump `version` in `manifest.json`, commit, then push a matching tag:
-
-```sh
-git tag v1.0.2 && git push origin v1.0.2
-```
-
-CI tests the tag, signs it on AMO (unlisted) and publishes a GitHub Release with the signed `.xpi`. One-time setup: add repo secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` (addons.mozilla.org → Tools → Manage API Keys).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, CI and releases.
 
 ## Credits and licenses
 
