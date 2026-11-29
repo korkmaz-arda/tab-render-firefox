@@ -10,9 +10,11 @@ Shown as a file view with line numbers. 192 languages from highlight.js 11.12.0.
 
 The language comes from the file extension. Files without an extension match by name, so `Dockerfile` and `Makefile` work too. Anything that doesn't match is shown with a best guess, or as plain text.
 
-Firefox has to display the file first. Some local types, like `.sh`, are offered as a download instead and can't be rendered.
+Firefox has to show the file as plain text first:
 
-HTML, XML and SVG files are shown by Firefox as pages, not as text, so they're left alone.
+- Local `.sh`, `.yaml` and `.toml` files are offered as a download instead, so they can't be rendered.
+- `.json` opens in Firefox's JSON viewer, which add-ons can't read. To render JSON, set `devtools.jsonview.enabled` to `false` in `about:config`.
+- HTML, XML and SVG files are shown as pages, so they're left alone.
 
 | Language | Extensions |
 |---|---|

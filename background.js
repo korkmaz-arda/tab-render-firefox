@@ -24,10 +24,16 @@ async function renderTab(tabId) {
   if (tab.url.startsWith('file:') && !(await browser.extension.isAllowedFileSchemeAccess())) {
     throw new Error('Turn on "Access local files" in about:addons → Tab Render → Permissions.');
   }
-  const [[type, text]] = await browser.tabs.executeScript(tabId, {
-    code: '[document.contentType, document.body.innerText]',
+  // Firefox shows any text file (whatever its MIME type) as a page with a single <pre>.
+  const read = browser.tabs.executeScript(tabId, {
+    code: `(() => {
+      const pre = document.body?.children.length === 1 && document.body.querySelector(':scope > pre');
+      return [document.contentType, pre && document.contentType !== 'text/html' ? pre.textContent : null];
+    })()`,
   });
-  if (!type.startsWith('text/') || /^text\/(html|xml)$/.test(type)) throw new Error('Not a Markdown or code tab.');
+  // Built-in viewers (JSON, PDF, Reader view) can't be read by add-ons.
+  const [[type, text]] = await read.catch(() => { throw new Error('Firefox shows this tab in a built-in viewer, which add-ons can\'t read.'); });
+  if (text === null) throw new Error('Not a text tab: Firefox shows this file as a page, not as plain text.');
 
   const file = decodeURIComponent(new URL(tab.url).pathname.split('/').pop()) || 'index';
   const isMd = type === 'text/markdown' || MD_EXT.test(file);

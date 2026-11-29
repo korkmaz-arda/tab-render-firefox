@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Tab Render",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Render Markdown and code tabs GitHub-style, save the HTML to Downloads and open it in the next tab.",
   "icons": { "48": "icons/icon.svg", "96": "icons/icon.svg" },
   "permissions": ["activeTab", "downloads", "storage", "file:///*"],
