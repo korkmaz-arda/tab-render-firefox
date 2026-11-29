@@ -60,6 +60,7 @@ async function save(html, src, category, name) {
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
   try {
     const id = await browser.downloads.download({ url, filename: path, conflictAction: 'overwrite', saveAs: false });
+    await written(id); // only finished files can be deleted later
     const old = files[path]?.id;
     if (old) browser.downloads.erase({ id: old }); // one history entry per file
     files[path] = { src, id };
@@ -68,6 +69,20 @@ async function save(html, src, category, name) {
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
+}
+
+// Resolves once download `id` has written its file (download() resolves when it starts).
+function written(id) {
+  return new Promise((done, fail) => {
+    const check = async () => {
+      const [d] = await browser.downloads.search({ id });
+      if (d?.state === 'in_progress') return;
+      browser.downloads.onChanged.removeListener(check);
+      d?.state === 'complete' ? done() : fail(new Error(`Couldn't save the file (${d?.error || 'cancelled'}).`));
+    };
+    browser.downloads.onChanged.addListener(check);
+    check();
+  });
 }
 
 // Delete every saved file. Unless `forget` is set, the records stay,

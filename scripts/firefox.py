@@ -61,11 +61,15 @@ class Firefox:
         self.log = open(self.dir / 'firefox.log', 'w')
         self.proc = subprocess.Popen([exe, '--headless', '--marionette', '--no-remote', '--profile', str(profile)],
                                      stdout=self.log, stderr=subprocess.STDOUT)
-        self.sock = self._connect(port)
         self.buf = b''
         self.last_id = 0
-        self._read()  # server hello
-        self.cmd('WebDriver:NewSession')
+        try:
+            self.sock = self._connect(port)
+            self._read()  # server hello
+            self.cmd('WebDriver:NewSession')
+        except Exception:
+            self.close(failed=True)
+            raise
 
     # --- Marionette protocol: messages are "<length>:<json>" over TCP -------------------
 

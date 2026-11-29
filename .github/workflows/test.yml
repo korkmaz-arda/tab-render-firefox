@@ -11,7 +11,7 @@ jobs:
       matrix:
         firefox: [latest, latest-esr]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: browser-actions/setup-firefox@v1
         with:
           firefox-version: ${{ matrix.firefox }}
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo snap install firefox
       - run: make test e2e
         env:

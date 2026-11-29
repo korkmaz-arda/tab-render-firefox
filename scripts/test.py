@@ -111,12 +111,12 @@ def e2e():
         print(f"{'ok  ' if good else 'FAIL'} {action} {arg}: {got}" + ('' if good else f'  (expected {expected})'))
 
     checks = {
-        'only the last render is left on disk': on_disk == ['md/README.html'],
-        'it is the a/ README': 'README in a' in last_file,
+        'only the last render is left on disk': (on_disk == ['md/README.html'], f'found {on_disk}'),
+        'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
     }
-    for name, good in checks.items():
+    for name, (good, detail) in checks.items():
         passed &= good
-        print(f"{'ok  ' if good else 'FAIL'} {name}")
+        print(f"{'ok  ' if good else 'FAIL'} {name}" + ('' if good else f'  ({detail})'))
     print(f"e2e: {'passed' if passed else 'FAILED'}")
     return passed
 
