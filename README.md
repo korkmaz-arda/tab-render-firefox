@@ -10,6 +10,7 @@
 Renders the current tab GitHub-style, saves the HTML, and opens the result in a new tab to the right.
 
 - **Markdown** (`.md`): GitHub CSS, tables, task lists, heading anchors
+- **Math** (`$…$`, `$$…$$`) and **Mermaid diagrams** (` ```mermaid `), like GitHub
 - **Code** (`.py`, `.rs`, `Dockerfile`, …): GitHub-style file view with line numbers and `#L42` line links
 - 192 code languages (all of highlight.js), light and dark themes. See [SUPPORTED_TYPES.md](SUPPORTED_TYPES.md).
 - Local rendering. No network calls.
@@ -71,6 +72,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, CI and releases.
 - [DOMPurify](https://github.com/cure53/DOMPurify) v3.5.0 (Apache-2.0 or MPL-2.0)
 - [github-markdown-css](https://github.com/sindresorhus/github-markdown-css) v5.9.0 (MIT)
 - [highlight.js](https://github.com/highlightjs/highlight.js) v11.12.0 (BSD-3-Clause), including all language files
+- [KaTeX](https://github.com/KaTeX/KaTeX) v0.18.11 (MIT), with [marked-katex-extension](https://github.com/UziTech/marked-katex-extension) v5.1.13 (MIT)
+- [Mermaid](https://github.com/mermaid-js/mermaid) v11.17.2 (MIT)
 - Inspired by [MarkdownPreview](https://github.com/facelessuser/MarkdownPreview) for Sublime Text.
 
 License texts are in `LICENSES/`. This project is [MIT](LICENSE).

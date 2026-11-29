@@ -8,12 +8,15 @@ MARKED=18.3.0
 GHCSS=5.9.0
 HLJS=11.12.0
 DOMPURIFY=3.5.0
+KATEX=0.18.11           # marked-katex-extension supports < 0.19
+MARKED_KATEX=5.1.13
+MERMAID=11.17.2         # v12 is 5.7 MB, v11 3.5 MB
 CDN=https://cdn.jsdelivr.net/npm
 H="$CDN/@highlightjs/cdn-assets@$HLJS"
 
 get() { curl -sfL --retry 3 -o "$2" "$1"; }
 
-mkdir -p lib/languages LICENSES
+mkdir -p lib/languages lib/katex/fonts LICENSES
 get "$CDN/marked@$MARKED/lib/marked.umd.js"                 lib/marked.umd.js
 get "$CDN/dompurify@$DOMPURIFY/dist/purify.js"               lib/purify.js
 get "$CDN/github-markdown-css@$GHCSS/github-markdown.css"   lib/github-markdown.css
@@ -24,6 +27,21 @@ get "$CDN/marked@$MARKED/LICENSE"                           LICENSES/marked.LICE
 get "$CDN/github-markdown-css@$GHCSS/license"               LICENSES/github-markdown-css.LICENSE
 get "$CDN/dompurify@$DOMPURIFY/LICENSE"                     LICENSES/dompurify.LICENSE
 get "$H/LICENSE"                                            LICENSES/highlight.js.LICENSE
+
+# Math and diagrams: loaded only when a file needs them
+K="$CDN/katex@$KATEX"
+get "$K/dist/katex.min.js"                                  lib/katex/katex.min.js
+get "$K/dist/katex.min.css"                                 lib/katex/katex.min.css
+get "$K/LICENSE"                                            LICENSES/katex.LICENSE
+get "$CDN/marked-katex-extension@$MARKED_KATEX/lib/index.umd.js" lib/marked-katex-extension.umd.js
+get "$CDN/marked-katex-extension@$MARKED_KATEX/LICENSE"     LICENSES/marked-katex-extension.LICENSE
+get "$CDN/mermaid@$MERMAID/dist/mermaid.min.js"             lib/mermaid.min.js
+get "$CDN/mermaid@$MERMAID/LICENSE"                         LICENSES/mermaid.LICENSE
+rm -f lib/katex/fonts/*
+for f in $(curl -sf "https://data.jsdelivr.com/v1/packages/npm/katex@$KATEX?structure=flat" \
+  | grep -oE '"/dist/fonts/[A-Za-z0-9_-]+\.woff2"' | tr -d '"' | sort -u); do
+  get "$K$f" "lib/katex/fonts/$(basename "$f")"   # woff2 only: every Firefox reads it
+done
 
 # Extra languages: every language file minus the ones already in highlight.min.js
 all=$(curl -sf "https://data.jsdelivr.com/v1/packages/npm/@highlightjs/cdn-assets@$HLJS?structure=flat" \

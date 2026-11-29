@@ -46,7 +46,8 @@ async function renderTab(tabId) {
   const file = decodeURIComponent(new URL(tab.url).pathname.split('/').pop()) || 'index';
   const { isMd, name, category } = classify(file, type);
   const body = isMd ? await renderMarkdown(text, tab.url) : await renderCode(text, file);
-  const html = page(file, body, await css, isMd ? '' : 'code-view');
+  const style = (await css) + (body.includes('class="katex') ? await mathCss() : '');
+  const html = page(file, body, style, isMd ? '' : 'code-view');
   const id = await serially(() => save(html, tab.url, category, name));
 
   pages.set(String(id), html);

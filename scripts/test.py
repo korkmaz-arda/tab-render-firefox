@@ -6,6 +6,7 @@
 import functools
 import http.server
 import json
+import re
 import shutil
 import sys
 import threading
@@ -52,6 +53,7 @@ SCENARIO = [
     ('render', 'a/README.md', 'md/a__README.html'),  # name remembered
     ('empty', True, 1),                            # delete files and names
     ('render', 'a/README.md', 'md/README.html'),   # names forgotten
+    ('render', 'extras.md', 'md/extras.html'),     # math and a diagram
 ]
 
 # What Firefox reports for local files of these types.
@@ -103,7 +105,8 @@ def e2e():
         report = wait_for_json(ff.downloads / 'e2e-report.json')
         out = ff.downloads / 'tab-render'
         on_disk = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
-        last_file = (out / 'md/README.html').read_text() if (out / 'md/README.html').exists() else ''
+        read = lambda p: (out / p).read_text() if (out / p).exists() else ''
+        last_file, extras = read('md/README.html'), read('md/extras.html')
 
     passed = True
     for (action, arg, expected), got in zip(SCENARIO, report):
@@ -112,8 +115,10 @@ def e2e():
         print(f"{'ok  ' if good else 'FAIL'} {action} {arg}: {got}" + ('' if good else f'  (expected {expected})'))
 
     checks = {
-        'only the last render is left on disk': (on_disk == ['md/README.html'], f'found {on_disk}'),
+        'only the last two renders are left on disk': (on_disk == ['md/README.html', 'md/extras.html'], f'found {on_disk}'),
         'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
+        'math rendered, fonts inside the file': ('class="katex' in extras and 'data:font/woff2' in extras, 'no katex or fonts'),
+        'diagram drawn with its labels': (re.search(r'<svg[^>]*viewBox="[-\d.]+ [-\d.]+ [1-9]', extras) and '>Render<' in extras, 'no svg, empty size or labels'),
     }
     for name, (good, detail) in checks.items():
         passed &= good

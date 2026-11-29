@@ -36,7 +36,9 @@ function freePath(folder, name, src, files) {
 
 // Markdown -> safe, highlighted HTML (GitHub-like)
 async function renderMarkdown(md, baseUrl) {
+  if (md.includes('$')) await loadMath();
   const body = sanitize(marked.parse(md));
+  await drawDiagrams(body);
 
   // Relative links/images -> absolute, so they work from the saved file too
   for (const [sel, attr] of [['img[src]', 'src'], ['a[href]', 'href']]) {
@@ -106,16 +108,68 @@ async function findLanguage(file) {
 }
 
 // The 36 common languages ship in highlight.min.js; the rest load once, on first need.
-let languagesLoaded;
-function loadAllLanguages() {
-  const load = l => new Promise(done => {
-    const s = document.createElement('script');
-    s.src = new URL(`lib/languages/${l}.min.js`, ROOT);
-    s.onload = s.onerror = done;
-    document.head.append(s);
-  });
-  return (languagesLoaded ??= Promise.all(HLJS_LANGUAGES.map(load)));
+const loadAllLanguages = once(() => Promise.all(HLJS_LANGUAGES.map(l => loadScript(`lib/languages/${l}.min.js`))));
+
+// ---------------------------------------------------------------------------
+// Math and diagrams: big libraries, loaded once, only when a file needs them
+
+// $…$ and $$…$$ (GitHub syntax) rendered by KaTeX. Its plugin reads `katex` when it loads.
+const loadMath = once(async () => {
+  await loadScript('lib/katex/katex.min.js');
+  await loadScript('lib/marked-katex-extension.umd.js');
+  marked.use(markedKatex({ throwOnError: false }));
+});
+
+// KaTeX's CSS with its fonts inlined, so saved files with math work on their own.
+const mathCss = once(async () => {
+  const get = path => fetch(new URL(`lib/katex/${path}`, ROOT));
+  const css = await (await get('katex.min.css')).text();
+  const names = [...new Set(css.match(/[\w-]+\.woff2/g))];
+  const fonts = Object.fromEntries(await Promise.all(names.map(async n =>
+    [n, `data:font/woff2;base64,${btoa(String.fromCharCode(...new Uint8Array(await (await get(`fonts/${n}`)).arrayBuffer())))}`])));
+  return css
+    .replace(/,url\(fonts\/[\w-]+\.(woff|ttf)\) format\("\w+"\)/g, '') // woff2 is enough for Firefox
+    .replace(/url\(fonts\/([\w-]+\.woff2)\)/g, (_, n) => `url(${fonts[n]})`);
+});
+
+const loadMermaid = once(async () => {
+  await loadScript('lib/mermaid.min.js');
+  // strict: labels are treated as untrusted text. No HTML labels, so the SVG needs no <foreignObject>.
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', htmlLabels: false, flowchart: { htmlLabels: false } });
+});
+
+// ```mermaid blocks -> SVG diagrams, like GitHub. A block Mermaid can't parse stays as code.
+let diagrams = 0;
+async function drawDiagrams(body) {
+  const blocks = [...body.querySelectorAll('pre > code.language-mermaid')];
+  if (blocks.length) await loadMermaid();
+  for (const code of blocks) {
+    try {
+      const { svg } = await mermaid.render(`mermaid-${++diagrams}`, code.textContent);
+      const div = document.createElement('div');
+      div.className = 'mermaid';
+      div.append(DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, ADD_TAGS: ['style'], RETURN_DOM_FRAGMENT: true }));
+      code.parentElement.replaceWith(div);
+    } catch {}
+  }
 }
+
+// ---------------------------------------------------------------------------
+// Helpers
+
+// Run `fn` once; later calls get the same promise.
+function once(fn) {
+  let result;
+  return () => (result ??= fn());
+}
+
+// Load lib/… into this page (background page or test page).
+const loadScript = path => new Promise(done => {
+  const s = document.createElement('script');
+  s.src = new URL(path, ROOT);
+  s.onload = s.onerror = done;
+  document.head.append(s);
+});
 
 // ---------------------------------------------------------------------------
 // Page

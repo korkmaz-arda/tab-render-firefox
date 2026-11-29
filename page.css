@@ -19,3 +19,7 @@ body { margin: 0; background: #fff; }
 .code-lines .ln:hover { color: var(--fgColor-default); }
 .code-lines .lc { white-space: pre; padding-right: 16px; }
 .code-lines .line:target { background: var(--bgColor-attention-muted); }
+
+/* Mermaid diagrams: drawn in light colors, so give them a light card in dark mode too */
+.markdown-body .mermaid { margin-bottom: 16px; padding: 16px; overflow: auto; text-align: center;
+  background: #fff; border-radius: 6px; }
