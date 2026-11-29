@@ -1,0 +1,129 @@
+"""Run Tab Render's tests in headless Firefox (Python standard library only).
+
+    python3 scripts/test.py unit   # core.js unit tests (tests/run.html)
+    python3 scripts/test.py e2e    # the real add-on: render, save, name clashes, empty
+"""
+import functools
+import http.server
+import json
+import shutil
+import sys
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+from firefox import Firefox
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def unit():
+    with Firefox() as ff:
+        ff.navigate((ROOT / 'tests/run.html').as_uri())
+        results = ff.run("""
+            (function wait() {
+              const r = document.getElementById('results').textContent;
+              r ? resolve(JSON.parse(r)) : setTimeout(wait, 50);
+            })();""")
+    for failure in results['failed']:
+        print('FAIL', failure)
+    print(f"unit: {results['passed']} passed, {len(results['failed'])} failed")
+    return not results['failed']
+
+
+# --- End-to-end ---------------------------------------------------------------------------
+
+# Each step runs in the real add-on. Expected: saved path (under tab-render/), number of
+# files deleted, or the start of an error message.
+SCENARIO = [
+    ('render', 'README.md', 'md/README.html'),
+    ('render', 'app.py', 'py/app.py.html'),
+    ('render', 'a.js', 'js/a.js.html'),            # served as application/x-javascript, like local .js
+    ('render', 'Dockerfile', 'other/Dockerfile.html'),
+    ('render', 'demo.ex', 'ex/demo.ex.html'),      # extra language, loaded on demand
+    ('render', 'page.html', 'ERROR: Not a text tab'),
+    ('render', 'data.json', 'ERROR: Firefox shows this tab in a built-in viewer'),
+    ('render', 'a/README.md', 'md/a__README.html'),  # name clash: parent folder added
+    ('render', 'x/a/README.md', 'md/x__a__README.html'),  # second clash: one more folder
+    ('render', 'README.md', 'md/README.html'),     # same source keeps its name
+    ('empty', False, 7),                           # delete files, keep names
+    ('render', 'a/README.md', 'md/a__README.html'),  # name remembered
+    ('empty', True, 1),                            # delete files and names
+    ('render', 'a/README.md', 'md/README.html'),   # names forgotten
+]
+
+# What Firefox reports for local files of these types.
+MIME = {'.md': 'text/markdown', '.js': 'application/x-javascript', '.json': 'application/json', '.html': 'text/html'}
+
+
+@contextmanager
+def serve(folder):
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def guess_type(self, path):
+            return MIME.get(Path(path).suffix, 'text/plain')
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=folder))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f'http://127.0.0.1:{server.server_port}/'
+    finally:
+        server.shutdown()
+
+
+def wait_for_json(path, timeout=180):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            return json.loads(path.read_text())
+        except (FileNotFoundError, json.JSONDecodeError):
+            time.sleep(0.5)
+    raise TimeoutError(f'no {path.name} after {timeout}s')
+
+
+def e2e():
+    with serve(ROOT / 'tests/fixtures') as base, Firefox() as ff:
+        # A copy of the add-on plus the test hook. The copy may access any http page,
+        # because tests can't click the toolbar button that normally grants access.
+        addon = ff.dir / 'addon'
+        shutil.copytree(ROOT, addon, ignore=shutil.ignore_patterns('.*', 'dist', 'scripts', 'tests'))
+        shutil.copy(ROOT / 'tests/e2e/hook.js', addon / 'e2e-hook.js')
+        steps = [[action, arg] for action, arg, _ in SCENARIO]
+        (addon / 'e2e-config.js').write_text(f'const E2E = {json.dumps({"base": base, "steps": steps})};\n')
+        manifest = json.loads((addon / 'manifest.json').read_text())
+        manifest['permissions'].append('<all_urls>')
+        manifest['background']['scripts'] += ['e2e-config.js', 'e2e-hook.js']
+        (addon / 'manifest.json').write_text(json.dumps(manifest))
+
+        ff.install(addon)
+        report = wait_for_json(ff.downloads / 'e2e-report.json')
+        out = ff.downloads / 'tab-render'
+        on_disk = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
+        last_file = (out / 'md/README.html').read_text() if (out / 'md/README.html').exists() else ''
+
+    passed = True
+    for (action, arg, expected), got in zip(SCENARIO, report):
+        good = got.startswith(expected) if str(expected).startswith('ERROR') else got == expected
+        passed &= good
+        print(f"{'ok  ' if good else 'FAIL'} {action} {arg}: {got}" + ('' if good else f'  (expected {expected})'))
+
+    checks = {
+        'only the last render is left on disk': on_disk == ['md/README.html'],
+        'it is the a/ README': 'README in a' in last_file,
+    }
+    for name, good in checks.items():
+        passed &= good
+        print(f"{'ok  ' if good else 'FAIL'} {name}")
+    print(f"e2e: {'passed' if passed else 'FAILED'}")
+    return passed
+
+
+if __name__ == '__main__':
+    suites = {'unit': unit, 'e2e': e2e}
+    names = sys.argv[1:] or list(suites)
+    if any(n not in suites for n in names):
+        sys.exit(__doc__)
+    sys.exit(0 if all([suites[n]() for n in names]) else 1)

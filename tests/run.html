@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tab Render tests</title>
+<!-- Unit tests for core.js. Open this file in Firefox, or run `make test`. -->
+<h1 id="summary">Running…</h1>
+<pre id="failures"></pre>
+<script id="results" type="application/json"></script>
+
+<script src="../lib/marked.umd.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../languages.js"></script>
+<script src="../core.js"></script>
+<script src="assert.js"></script>
+
+<script src="unit/naming.test.js"></script>
+<script src="unit/splitlines.test.js"></script>
+<script src="unit/language.test.js"></script>
+<script src="unit/markdown.test.js"></script>
+<script src="unit/code.test.js"></script>
+
+<script>runTests();</script>

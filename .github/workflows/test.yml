@@ -1,0 +1,29 @@
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  firefox:
+    name: Firefox ${{ matrix.firefox }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        firefox: [latest, latest-esr]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: browser-actions/setup-firefox@v1
+        with:
+          firefox-version: ${{ matrix.firefox }}
+      - run: make test e2e
+
+  snap:
+    name: Snap Firefox (experimental)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo snap install firefox
+      - run: make test e2e
+        env:
+          FIREFOX: /snap/bin/firefox
