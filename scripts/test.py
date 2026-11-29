@@ -35,7 +35,7 @@ def unit():
 # --- End-to-end ---------------------------------------------------------------------------
 
 # Each step runs in the real add-on. Expected: saved path (under tab-render/), number of
-# files deleted, or the start of an error message.
+# files deleted, the start of an error message, or the toolbar tooltip after a shortcut error.
 SCENARIO = [
     ('render', 'README.md', 'md/README.html'),
     ('render', 'app.py', 'py/app.py.html'),
@@ -44,6 +44,7 @@ SCENARIO = [
     ('render', 'demo.ex', 'ex/demo.ex.html'),      # extra language, loaded on demand
     ('render', 'page.html', 'ERROR: Not a text tab'),
     ('render', 'data.json', 'ERROR: Firefox shows this tab in a built-in viewer'),
+    ('shortcut', 'page.html', 'Tab Render: Not a text tab: Firefox shows this file as a page, not as plain text.'),
     ('render', 'a/README.md', 'md/a__README.html'),  # name clash: parent folder added
     ('render', 'x/a/README.md', 'md/x__a__README.html'),  # second clash: one more folder
     ('render', 'README.md', 'md/README.html'),     # same source keeps its name

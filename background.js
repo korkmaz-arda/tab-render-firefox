@@ -11,12 +11,23 @@ browser.runtime.onMessage.addListener(msg => {
   if (msg.cmd === 'get') return Promise.resolve(pages.get(msg.key));
 });
 
-browser.commands.onCommand.addListener(async cmd => {
+browser.commands.onCommand.addListener(cmd => cmd === 'render' && shortcut());
+browser.browserAction.setBadgeBackgroundColor({ color: '#d1242f' });
+
+// The shortcut has no popup to show errors in, so it flags the toolbar icon instead.
+async function shortcut() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (cmd === 'render') renderTab(tab.id).catch(console.error);
-});
+  await renderTab(tab.id).catch(e => flag(tab.id, e.message));
+}
+
+// "!" badge with the error as tooltip, for this tab only (Firefox clears it when the tab navigates).
+function flag(tabId, error) {
+  browser.browserAction.setBadgeText({ tabId, text: error ? '!' : '' });
+  browser.browserAction.setTitle({ tabId, title: error ? `Tab Render: ${error}` : null });
+}
 
 async function renderTab(tabId) {
+  flag(tabId); // clear an earlier error
   const tab = await browser.tabs.get(tabId);
   if (tab.url.startsWith('file:') && !(await browser.extension.isAllowedFileSchemeAccess())) {
     throw new Error('Turn on "Access local files" in about:addons → Tab Render → Permissions.');

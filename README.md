@@ -19,7 +19,7 @@ Renders the current tab GitHub-style, saves the HTML, and opens the result in a 
 ## Use
 
 1. Open a Markdown or code file in Firefox (`file:///…/README.md`, `…/app.py`, or a raw `https://…` URL).
-2. Click the toolbar icon, then **Render this tab**. Or press **Alt+Shift+R**.
+2. Click the toolbar icon, then **Render this tab**. Or press **Alt+Shift+R**. If that fails, the icon shows a red **!**; hover it to see why.
 
 Saved files are sorted by extension:
 

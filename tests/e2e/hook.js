@@ -5,7 +5,8 @@
   const report = [];
   for (const [action, arg] of E2E.steps) {
     try {
-      report.push(action === 'render' ? await renderUrl(E2E.base + arg) : await serially(() => empty(arg)));
+      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(() => empty(arg)) }[action];
+      report.push(await run(E2E.base + arg));
     } catch (e) {
       report.push(`ERROR: ${e.message}`);
     }
@@ -14,8 +15,8 @@
   await browser.downloads.download({ url, filename: 'e2e-report.json', saveAs: false });
 })();
 
-// Open the URL, render it like the toolbar button would, and return where it was saved.
-async function renderUrl(url) {
+// Open the URL in a new active tab and wait until it has loaded.
+async function openTab(url) {
   const tab = await browser.tabs.create({ url });
   // A new tab is briefly "complete" on about:blank, so also wait for the real URL.
   const loaded = t => t.id === tab.id && t.status === 'complete' && t.url === url;
@@ -23,6 +24,20 @@ async function renderUrl(url) {
     browser.tabs.onUpdated.addListener((id, info, t) => loaded(t) && done());
     browser.tabs.get(tab.id).then(t => loaded(t) && done()); // in case it already loaded
   });
+  return tab;
+}
+
+// Render like the keyboard shortcut would; return the toolbar tooltip if the icon got a "!".
+async function shortcutUrl(url) {
+  const tab = await openTab(url);
+  await shortcut();
+  const badge = await browser.browserAction.getBadgeText({ tabId: tab.id });
+  return badge === '!' ? browser.browserAction.getTitle({ tabId: tab.id }) : 'no badge';
+}
+
+// Render like the toolbar button would, and return where it was saved.
+async function renderUrl(url) {
+  const tab = await openTab(url);
   await renderTab(tab.id);
   const { files } = await browser.storage.local.get('files');
   const path = Object.keys(files).find(p => files[p].src === url && files[p].id);
