@@ -1,0 +1,8 @@
+# Pull requests for newer GitHub Actions versions. The libraries in lib/ are
+# vendored, so Dependabot can't see them: the Libraries workflow checks those.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

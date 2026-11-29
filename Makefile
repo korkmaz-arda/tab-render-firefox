@@ -1,7 +1,7 @@
 # Tab Render: one entry point for checks and builds.
 # Needs bash, python3, zip and Firefox. No Node: AMO's linter (web-ext) runs in CI only.
 
-.PHONY: check lint test e2e build libs clean
+.PHONY: check lint test e2e build libs outdated clean
 
 check: lint test e2e build   ## everything CI runs
 
@@ -19,6 +19,9 @@ build:                       ## dist/tab-render-<version>.zip
 
 libs:                        ## re-download vendored libraries
 	scripts/update-libs.sh
+
+outdated:                    ## vendored libraries with a newer version on npm
+	python3 scripts/outdated.py
 
 clean:
 	rm -rf dist

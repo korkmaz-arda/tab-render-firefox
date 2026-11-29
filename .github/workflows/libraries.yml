@@ -1,0 +1,30 @@
+name: Libraries
+
+# Monthly: keep one "Library updates" issue listing vendored libraries with newer versions.
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  outdated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          list=$(python3 scripts/outdated.py)
+          issue=$(gh issue list --state open --search 'in:title "Library updates"' --json number --jq '.[0].number')
+          if [ -z "$list" ]; then
+            echo "All libraries are current."
+            [ -z "$issue" ] || gh issue close "$issue" --comment "All libraries are current."
+            exit 0
+          fi
+          body=$(printf 'Newer versions on npm:\n\n%s\n\nTo update: change the pins in `scripts/update-libs.sh`, then run `make libs` and `make check`.\n' "$list")
+          if [ -n "$issue" ]; then gh issue edit "$issue" --body "$body"
+          else gh issue create --title "Library updates" --body "$body"; fi
