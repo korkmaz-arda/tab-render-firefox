@@ -26,8 +26,9 @@ listed = sorted(re.findall(r"'([\w-]+)'", (ROOT / 'languages.js').read_text()))
 on_disk = sorted(p.name.removesuffix('.min.js') for p in (ROOT / 'lib/languages').glob('*.min.js'))
 check(listed == on_disk, 'languages.js is out of sync with lib/languages/ (run: make libs)')
 
-# Repo rule: no AI attribution in tracked files or commit messages
-FORBIDDEN = re.compile(r'co-authored-by|claude|anthropic|generated with|ai[- ]assisted|written by ai', re.I)
+# Repo rule: no AI attribution in tracked files or commit messages (human co-authors are fine)
+AI = r'(claude|anthropic|chatgpt|openai|copilot|gemini|codex|aider|devin)'
+FORBIDDEN = re.compile(rf'co-authored-by:.*{AI}|(generated|written|created) (with|by) .*{AI}|\bai[- ](generated|assisted)|written by ai', re.I)
 git = lambda *args: subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True).stdout
 for name in git('ls-files').split('\n'):
     if name and not name.startswith(('lib/', 'LICENSES/')) and name != 'scripts/lint.py':

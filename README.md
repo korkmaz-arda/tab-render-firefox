@@ -15,7 +15,7 @@ Renders the current tab GitHub-style, saves the HTML, and opens the result in a 
 - **Auto-refresh:** edit a local file and its open preview updates within 2 seconds, scroll position kept
 - **Code** (`.py`, `.rs`, `Dockerfile`, …): GitHub-style file view with line numbers and `#L42` line links
 - 192 code languages (all of highlight.js), light and dark themes. See [SUPPORTED_TYPES.md](SUPPORTED_TYPES.md).
-- Local rendering. No network calls.
+- Renders locally: the add-on never contacts a server. Remote images in your Markdown (like badges) load as they would on any web page.
 - Saves to `~/Downloads/tab-render/<ext>/`. Works with Snap Firefox.
 - One button opens the folder, one empties it.
 
