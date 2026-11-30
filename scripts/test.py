@@ -55,9 +55,15 @@ SCENARIO = [
     ('render', 'a/README.md', 'md/README.html'),   # names forgotten: plain name again
     ('render', 'extras.md', 'md/extras.html'),     # math and a diagram
     ('theme', 'dark', 'dark'),                     # fixed theme from here on
+    ('image', '', 'shown'),                        # a local image next to a local file
     ('live', '', 'refreshed'),                     # a real file:// tab: edit the file, preview follows
     ('index', '', 'index.html'),                   # lists only what's left
 ]
+
+# A 1x1 PNG, shown by the local file of the auto-refresh step.
+DOT_PNG = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
+                        '1f15c4890000000d49444154789c6360f8cfc0f01f0005000201a1b2'
+                        'e9a20000000049454e44ae426082')
 
 # What Firefox reports for local files of these types.
 MIME = {'.md': 'text/markdown', '.js': 'application/x-javascript', '.json': 'application/json', '.html': 'text/html'}
@@ -100,7 +106,8 @@ def e2e():
         steps = [[action, arg] for action, arg, _ in SCENARIO]
         # Add-ons can't open file:// tabs, so open the local file for the auto-refresh step here.
         live = ff.downloads / 'live.md'
-        live.write_text('# Version 1\n')
+        live.write_text('# Version 1\n\n![dot](dot.png)\n')
+        (ff.downloads / 'dot.png').write_bytes(DOT_PNG)
         ff.navigate(live.as_uri())
         config = {'base': base, 'live': live.as_uri(), 'steps': steps}
         (addon / 'e2e-config.js').write_text(f'const E2E = {json.dumps(config)};\n')

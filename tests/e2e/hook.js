@@ -5,7 +5,7 @@
   const report = [];
   for (const [action, arg] of E2E.steps) {
     try {
-      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(empty), index: indexPath, live: liveFile, theme: setTheme }[action];
+      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(empty), index: indexPath, live: liveFile, image: localImage, theme: setTheme }[action];
       report.push(await run(action === 'theme' ? arg : E2E.base + arg));
     } catch (e) {
       report.push(`ERROR: ${e.message}`);
@@ -55,6 +55,18 @@ async function liveFile() {
     await new Promise(r => setTimeout(r, 250));
   }
   return `preview still shows ${heading()}`;
+}
+
+// Render the local file test.py opened (it shows ./dot.png); return whether the preview shows the image.
+async function localImage() {
+  const tab = (await browser.tabs.query({})).find(t => t.url === E2E.live);
+  await renderTab(tab.id);
+  const img = () => browser.extension.getViews({ type: 'tab' }).map(v => v.document.querySelector('img')).find(Boolean);
+  for (let i = 0; i < 40; i++) {
+    if (img()?.complete) return img().naturalWidth ? 'shown' : `not shown: ${img().src.slice(0, 80)}`;
+    await new Promise(r => setTimeout(r, 250));
+  }
+  return 'no image';
 }
 
 // Pick a theme like the popup does; return the stored value.
