@@ -39,8 +39,9 @@ function freePath(folder, name, src, files) {
 // ---------------------------------------------------------------------------
 // Markdown
 
-// Markdown -> safe, highlighted HTML (GitHub-like)
-async function renderMarkdown(md, baseUrl) {
+// Markdown -> safe, highlighted HTML (GitHub-like). `embed(url)` returns a data: URL for a
+// local image, or null; add-on pages can't show file:// images, so they're embedded.
+async function renderMarkdown(md, baseUrl, embed = async () => null) {
   if (md.includes('$')) await loadMath();
   const body = sanitize(marked.parse(md));
   await drawDiagrams(body);
@@ -52,6 +53,9 @@ async function renderMarkdown(md, baseUrl) {
       if (!v.startsWith('#')) try { el.setAttribute(attr, new URL(v, baseUrl).href); } catch { /* not a URL: keep it */ }
     }
   }
+  const local = [...body.querySelectorAll('img[src^="file:"]')];
+  const data = await Promise.all(local.map(img => embed(img.getAttribute('src'))));
+  local.forEach((img, i) => data[i] && img.setAttribute('src', data[i]));
 
   // Highlight fenced code that names a language (as GitHub does)
   const blocks = [...body.querySelectorAll('pre code[class*="language-"]')];

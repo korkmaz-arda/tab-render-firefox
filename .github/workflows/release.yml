@@ -36,7 +36,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock web-ext@10.8.0
           npx web-ext sign --channel=listed --approval-timeout 0 --source-dir . --artifacts-dir dist/signed \
-            --ignore-files 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs \
+            --ignore-files 'docs/**' 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs \
             --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}

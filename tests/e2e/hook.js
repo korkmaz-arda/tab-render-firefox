@@ -61,7 +61,7 @@ async function liveFile() {
 async function localImage() {
   const tab = (await browser.tabs.query({})).find(t => t.url === E2E.live);
   await renderTab(tab.id);
-  const img = () => browser.extension.getViews({ type: 'tab' }).map(v => v.document.querySelector('img')).find(Boolean);
+  const img = () => browser.extension.getViews({ type: 'tab' }).find(v => v.document.title === 'live.md')?.document.querySelector('img');
   for (let i = 0; i < 40; i++) {
     if (img()?.complete) return img().naturalWidth ? 'shown' : `not shown: ${img().src.slice(0, 80)}`;
     await new Promise(r => setTimeout(r, 250));

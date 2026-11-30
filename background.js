@@ -46,19 +46,20 @@ async function renderTab(tabId) {
   });
   if (text === null) throw new Error('Not a text tab: Firefox shows this file as a page, not as plain text.');
 
-  const key = await renderAndSave(tab.url, type, text);
+  const key = await renderAndSave(tabId, tab.url, type, text);
   const preview = await browser.tabs.create({
     url: `preview.html?k=${key}`, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId,
   });
   if (tab.url.startsWith('file:')) watched.set(preview.id, { tabId, url: tab.url, type, text, checked: 0 });
 }
 
-// Render `text` (the content of `url`), save it, and keep it for preview tabs. Returns the preview key.
-async function renderAndSave(url, type, text) {
+// Render `text` (the content of `url`, open in `tabId`), save it, and keep it for preview tabs.
+// Returns the preview key.
+async function renderAndSave(tabId, url, type, text) {
   if (text.length > MAX_SIZE) throw new Error(`Too big to render: ${(text.length / 1e6).toFixed(1)} MB (the limit is ${MAX_SIZE / 1e6} MB).`);
   const file = decode(new URL(url).pathname.split('/').pop()) || 'index';
   const { isMd, name, category } = classify(file, type);
-  const body = isMd ? await renderMarkdown(text, url) : await renderCode(text, file);
+  const body = isMd ? await renderMarkdown(text, url, embedFrom(tabId)) : await renderCode(text, file);
   const { theme = 'auto' } = await browser.storage.local.get('theme');
   const style = (await css(theme)) + (body.includes('class="katex') ? await mathCss() : '');
   const html = await page(file, body, style, isMd ? '' : 'code-view', await copyJs);
@@ -68,6 +69,13 @@ async function renderAndSave(url, type, text) {
   while (pages.size > 1 && (pages.size > 20 || total() > 100e6)) pages.delete(pages.keys().next().value);
   return id;
 }
+
+// A local image as a data: URL (up to 5 MB), or null. Read through the source tab, because the
+// add-on's own pages can't fetch file:// URLs.
+const embedFrom = tabId => url => browser.tabs.executeScript(tabId, {
+  code: `fetch(${JSON.stringify(url)}).then(r => r.blob()).then(b => b.size > 5e6 || !b.type.startsWith('image/') ? null
+    : new Promise(done => { const f = new FileReader(); f.onload = () => done(f.result); f.readAsDataURL(b); }))`,
+}).then(([data]) => data, () => null);
 
 // ---------------------------------------------------------------------------
 // Auto-refresh: while a preview of a local file is the tab on show, re-read the file every 2 s
@@ -90,7 +98,7 @@ async function refresh(w, preview) {
     const [text] = await browser.tabs.executeScript(w.tabId, { code: 'fetch(location.href, { cache: "no-store" }).then(r => r.text())' });
     if (text === w.text) return;
     w.text = text;
-    browser.runtime.sendMessage({ cmd: 'show', tabId: preview, key: await renderAndSave(w.url, w.type, text) });
+    browser.runtime.sendMessage({ cmd: 'show', tabId: preview, key: await renderAndSave(w.tabId, w.url, w.type, text) });
   } catch { /* file gone or unreadable: try again next time */ }
   finally { w.busy = false; }
 }

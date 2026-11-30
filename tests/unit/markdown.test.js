@@ -44,3 +44,11 @@ test('markdown: fenced code in an extra language is highlighted', async () => {
 test('slugify: keeps letters and digits in any script', () => {
   eq(slugify('Ünïcode 123 — Test', {}), 'ünïcode-123--test');
 });
+
+test('markdown: local images are embedded when readable, web images stay links', async () => {
+  const embed = async url => (url.endsWith('ok.png') ? 'data:image/png;base64,AAAA' : null);
+  const body = new DOMParser().parseFromString(await renderMarkdown('![a](ok.png) ![b](big.png) ![c](https://x.test/c.png)',
+    'file:///docs/README.md', embed), 'text/html').body;
+  eq([...body.querySelectorAll('img')].map(i => i.getAttribute('src')),
+    ['data:image/png;base64,AAAA', 'file:///docs/big.png', 'https://x.test/c.png']);
+});

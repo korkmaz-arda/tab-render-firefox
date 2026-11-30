@@ -14,5 +14,5 @@ jobs:
       # Exact versions (checked monthly by scripts/outdated.py)
       - run: npm install --no-save --no-package-lock web-ext@10.8.0 eslint@10.16.0 @eslint/js@10.0.1 globals@17.14.0
       # AMO's own linter: errors fail the build, warnings don't
-      - run: npx web-ext lint --source-dir . --ignore-files 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs
+      - run: npx web-ext lint --source-dir . --ignore-files 'docs/**' 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs
       - run: npx eslint .

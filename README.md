@@ -21,8 +21,12 @@ Renders the current tab GitHub-style, saves the HTML, and opens the result in a 
 
 ## Use
 
+![Tab Render preview of docs/sample.md](docs/screenshot.png)
+
 1. Open a Markdown or code file in Firefox (`file:///…/README.md`, `…/app.py`, or a raw `https://…` URL).
 2. Click the toolbar icon, then **Render this tab**. Or press **Alt+Shift+R**. If that fails, the icon shows a red **!**; hover it to see why.
+
+To see every feature, open [docs/sample.md](docs/sample.md) in Firefox and render it.
 
 Saved files are sorted by extension:
 
@@ -56,8 +60,13 @@ Firefox 153 and later block extensions from local files by default. Turn on acce
 - Firefox's rule: files can only go inside **Downloads**. Absolute paths like `/tmp` aren't allowed.
 - **Empty folder** deletes the files but leaves the empty subfolders. Firefox can't remove folders.
 - **Empty folder** only deletes files the add-on saved and that are still in Firefox's download history.
-- Raw HTML in Markdown is sanitized with DOMPurify: no scripts, iframes, forms or `on*` handlers.
-- Relative image paths are made absolute. Local (`file://`) images may not load in the preview tab. Open the saved `.html` to see them.
+- Raw HTML in Markdown is sanitized with DOMPurify, like GitHub: no scripts, iframes, forms or `on*` handlers, and inline styles keep layout only. Diagrams are images. Saved files carry a Content Security Policy.
+- Local images (up to 5 MB each) are embedded, so they show in the preview tab and the saved file works on its own.
+- Code over 1 MB is shown without colors; files over 10 MB aren't rendered.
+
+## Privacy
+
+Tab Render collects no data and sends nothing anywhere. It reads only the tab you render and writes only to your Downloads folder.
 
 ## Development
 

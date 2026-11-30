@@ -14,6 +14,9 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 - Auto-refresh only checks while the preview is the tab on show, and every 10 seconds for files over 1 MB.
 - Updates now come from Firefox Add-ons instead of GitHub Releases.
 
+### Fixed
+- Local images show in the preview tab: they're embedded (up to 5 MB each), so saved files work on their own too.
+
 ### Security
 - Inline styles in Markdown keep only layout (sizes, margins, colors): no page overlays, no URLs.
 - Form controls are removed (task-list checkboxes stay, read-only); videos don't autoplay.
