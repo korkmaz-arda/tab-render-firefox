@@ -38,9 +38,9 @@ GitHub Actions runs `make` on every push and pull request:
 | Workflow | Runs |
 |---|---|
 | Tests | unit and end-to-end tests on Firefox release, ESR and Snap |
-| Lint | `make lint` and AMO's linter (`web-ext lint`) |
+| Lint | `make lint`, AMO's linter (`web-ext lint`) and ESLint (`eslint.config.mjs`) |
 | Build | the zip, kept as a download on the run page |
-| Libraries | monthly: opens a "Library updates" issue when `lib/` has newer versions on npm |
+| Libraries | when `lib/` changes, and monthly: checks `lib/` matches a fresh `make libs`; monthly: opens a "Library updates" issue when there are newer versions on npm |
 
 Dependabot opens a pull request each month when a GitHub Action used in the workflows has a new version.
 

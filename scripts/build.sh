@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the AMO upload zip: dist/tab-render-<version>.zip
-# Only the add-on itself goes in; dev files (dotfiles, scripts, tests, dist, Makefile) stay out.
+# Only the add-on itself goes in; dev files (dotfiles, scripts, tests, dist, Makefile, ESLint config) stay out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -9,9 +9,9 @@ out="dist/tab-render-$version.zip"
 
 mkdir -p dist
 rm -f "$out"
-zip -qr "$out" . -x '.*' 'scripts/*' 'tests/*' 'dist/*' 'Makefile'
+zip -qr "$out" . -x '.*' 'scripts/*' 'tests/*' 'dist/*' 'node_modules/*' 'Makefile' 'eslint.config.mjs'
 
-if unzip -Z1 "$out" | grep -qE '^(\.|scripts/|tests/|dist/|Makefile$)'; then
+if unzip -Z1 "$out" | grep -qE '^(\.|scripts/|tests/|dist/|node_modules/|Makefile$|eslint\.config\.mjs$)'; then
   echo "build: dev files leaked into $out" >&2
   exit 1
 fi

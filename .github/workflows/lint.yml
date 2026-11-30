@@ -8,8 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: make lint
-      # AMO's own linter: errors fail the build, warnings don't
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-      - run: npx --yes web-ext lint --self-hosted --source-dir . --ignore-files 'scripts/**' 'tests/**' 'dist/**' Makefile
+      # Pinned exact versions; Dependabot can't see these, the Libraries workflow doesn't check them
+      - run: npm install --no-save --no-package-lock web-ext@10.8.0 eslint@10.16.0 @eslint/js@10.0.1 globals@17.14.0
+      # AMO's own linter: errors fail the build, warnings don't
+      - run: npx web-ext lint --self-hosted --source-dir . --ignore-files 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs
+      - run: npx eslint .
