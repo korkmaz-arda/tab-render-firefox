@@ -68,11 +68,9 @@ async function renderMarkdown(md, baseUrl, embed = async () => null) {
 
   // Copy button on each code block (copy.js does the copying)
   for (const pre of body.querySelectorAll('pre')) {
-    const block = body.ownerDocument.createElement('div');
-    block.className = 'code-block';
-    block.innerHTML = COPY_BUTTON;
+    const block = Object.assign(body.ownerDocument.createElement('div'), { className: 'code-block' });
     pre.replaceWith(block);
-    block.append(pre);
+    block.append(copyButton(body.ownerDocument), pre);
   }
 
   return body.innerHTML;
@@ -217,7 +215,8 @@ const loadScript = path => new Promise(done => {
 // ---------------------------------------------------------------------------
 // Page
 
-const COPY_BUTTON = '<button class="copy" type="button">Copy</button>';
+const copyButton = doc => Object.assign(doc.createElement('button'), { className: 'copy', type: 'button', textContent: 'Copy' });
+const COPY_BUTTON = copyButton(document).outerHTML;
 
 // Self-contained page: CSS and copy.js inlined, so the saved file works on its own.
 // Its CSP lets only that script run, and loads nothing but images, media and inlined fonts.

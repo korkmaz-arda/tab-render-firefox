@@ -4,6 +4,9 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Changed
+- Copy buttons are built without `innerHTML` (clears an AMO validator warning).
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
