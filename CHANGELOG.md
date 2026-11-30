@@ -7,15 +7,13 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 ## [1.1.1] - 2026-11-30
 
 ### Changed
-- Needs Firefox 142 or later (was 140), the first version that supports the add-on's "no data collected" declaration everywhere. Clears an AMO validator warning.
-- Copy buttons are built without `innerHTML` (clears an AMO validator warning).
+- Needs Firefox 142 or later (was 140), the first version that supports the add-on's "no data collected" declaration everywhere.
 
 ## [1.1.0] - 2026-11-30
 
 ### Added
 - **Theme** picker in the popup: Auto (follows the system), Light or Dark.
 - The popup says how to turn on local file access when Firefox (153 and later) blocks it.
-- `docs/sample.md`: every feature in one file, to try it out.
 
 ### Changed
 - **Empty folder** always forgets the remembered file names too. The "Also forget file names" option is gone.
