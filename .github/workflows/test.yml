@@ -17,6 +17,21 @@ jobs:
           firefox-version: ${{ matrix.firefox }}
       - run: make test e2e
 
+  desktop:
+    name: Firefox on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    env:
+      PYTHONUTF8: 1 # read and write test files as UTF-8 on Windows too
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795 # v1.7.2
+      - run: $(command -v python || command -v python3) scripts/test.py unit e2e
+        shell: bash
+
   snap:
     name: Snap Firefox
     runs-on: ubuntu-latest

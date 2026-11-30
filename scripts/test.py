@@ -119,7 +119,7 @@ def e2e():
         ff.install(addon)
         report = wait_for_json(ff.downloads / 'e2e-report.json')
         out = ff.downloads / 'tab-render'
-        on_disk = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file())
+        on_disk = sorted(p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file())
         read = lambda p: (out / p).read_text() if (out / p).exists() else ''
         last_file, extras, live, index = (read(p) for p in ('md/README.html', 'md/extras.html', 'md/live.html', 'index.html'))
 
