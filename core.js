@@ -46,7 +46,7 @@ async function renderMarkdown(md, baseUrl) {
   for (const [sel, attr] of [['img[src]', 'src'], ['a[href]', 'href']]) {
     for (const el of body.querySelectorAll(sel)) {
       const v = el.getAttribute(attr);
-      if (!v.startsWith('#')) try { el.setAttribute(attr, new URL(v, baseUrl).href); } catch {}
+      if (!v.startsWith('#')) try { el.setAttribute(attr, new URL(v, baseUrl).href); } catch { /* not a URL: keep it */ }
     }
   }
 
@@ -161,7 +161,7 @@ async function drawDiagrams(body) {
       div.className = 'mermaid';
       div.append(DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, ADD_TAGS: ['style'], RETURN_DOM_FRAGMENT: true }));
       code.parentElement.replaceWith(div);
-    } catch {}
+    } catch { /* invalid diagram: leave the code block */ }
   }
 }
 

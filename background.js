@@ -86,7 +86,7 @@ async function refresh(w, preview) {
     if (text === w.text) return;
     w.text = text;
     browser.runtime.sendMessage({ cmd: 'show', tabId: preview, key: await renderAndSave(w.url, w.type, text) });
-  } catch {} // file gone or unreadable: try again next time
+  } catch { /* file gone or unreadable: try again next time */ }
   finally { w.busy = false; }
 }
 
