@@ -55,12 +55,12 @@ async function renderTab(tabId) {
 
 // Render `text` (the content of `url`), save it, and keep it for preview tabs. Returns the preview key.
 async function renderAndSave(url, type, text) {
-  const file = decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'index';
+  const file = decode(new URL(url).pathname.split('/').pop()) || 'index';
   const { isMd, name, category } = classify(file, type);
   const body = isMd ? await renderMarkdown(text, url) : await renderCode(text, file);
   const { theme = 'auto' } = await browser.storage.local.get('theme');
   const style = (await css(theme)) + (body.includes('class="katex') ? await mathCss() : '');
-  const html = page(file, body, style, isMd ? '' : 'code-view', await copyJs);
+  const html = await page(file, body, style, isMd ? '' : 'code-view', await copyJs);
   const id = String(await serially(() => save(html, url, category, name)));
   pages.set(id, html);
   if (pages.size > 20) pages.delete(pages.keys().next().value);
@@ -120,7 +120,7 @@ async function writeIndex() {
   });
   const body = `<h1>Tab Render</h1>${items.length ? `<ul>${items.join('')}</ul>` : '<p>No saved files.</p>'}`;
   const path = `${dir}/index.html`;
-  const id = await download(page('Tab Render', body, await css(theme), ''), path);
+  const id = await download(await page('Tab Render', body, await css(theme), ''), path);
   if (index) {
     if (index.path !== path) await browser.downloads.removeFile(index.id).catch(() => {}); // folder was changed
     browser.downloads.erase({ id: index.id });

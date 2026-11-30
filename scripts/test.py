@@ -13,6 +13,7 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import unquote
 
 from firefox import Firefox
 
@@ -131,7 +132,8 @@ def e2e():
         'dark theme is fixed': ('prefers-color-scheme: light' not in live and 'color-scheme: dark' in live, 'not fixed dark'),
         'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
         'math rendered, fonts inside the file': ('class="katex' in extras and 'data:font/woff2' in extras, 'no katex or fonts'),
-        'diagram drawn with its labels': (re.search(r'<svg[^>]*viewBox="[-\d.]+ [-\d.]+ [1-9]', extras) and '>Render<' in extras, 'no svg, empty size or labels'),
+        'diagram drawn as an image, with its labels': (re.search(r'<img src="data:image/svg\+xml,[^"]*%3E(Render|%3Ctspan)', extras) and 'Render' in unquote(extras), 'no svg image or labels'),
+        'saved pages carry a CSP': ('http-equiv="Content-Security-Policy"' in extras and 'http-equiv="Content-Security-Policy"' in index, 'no CSP'),
     }
     for name, (good, detail) in checks.items():
         passed &= good

@@ -23,6 +23,7 @@ body { margin: 0; background: #fff; }
 /* Mermaid diagrams: drawn in light colors, so give them a light card in dark mode too */
 .markdown-body .mermaid { margin-bottom: 16px; padding: 16px; overflow: auto; text-align: center;
   background: #fff; border-radius: 6px; }
+.markdown-body .mermaid img { max-width: 100%; height: auto; background: none; }
 
 /* Copy buttons: top right of each code block on hover, always in the code-view header */
 .markdown-body .code-block { position: relative; }

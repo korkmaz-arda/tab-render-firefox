@@ -13,18 +13,26 @@ test('math: prices are not math, \\href is not a link', async () => {
   ok(!body.querySelector('a[href^="javascript"]'), 'javascript: link kept');
 });
 
-test('mermaid: flowchart becomes an SVG with its labels', async () => {
+// The SVG inside a diagram's <img>
+const diagramSvg = img => new DOMParser().parseFromString(
+  decodeURIComponent(img.getAttribute('src').replace('data:image/svg+xml,', '')), 'image/svg+xml').documentElement;
+
+test('mermaid: flowchart becomes an SVG image with its labels', async () => {
   const body = await renderMd('```mermaid\ngraph TD\n  Start --> Stop\n```');
-  const svg = body.querySelector('.mermaid svg');
-  ok(svg, 'no svg');
+  const img = body.querySelector('.mermaid img');
+  ok(img?.getAttribute('src').startsWith('data:image/svg+xml,'), 'no svg image');
+  const svg = diagramSvg(img);
+  eq(svg.localName, 'svg');
   ok(svg.textContent.includes('Start') && svg.textContent.includes('Stop'), 'labels missing');
   ok(!svg.querySelector('foreignObject'), 'HTML labels used');
-  ok(!body.querySelector('pre'), 'code block kept');
+  ok(img.width > 0 && img.height > 0, 'no size');
+  ok(!body.querySelector('pre, svg'), 'code block or inline svg kept');
 });
 
 test('mermaid: labels cannot inject HTML, broken diagrams stay as code', async () => {
   const body = await renderMd('```mermaid\ngraph TD\n  A["<img src=x onerror=alert(1)>"] --> B\n```\n\n```mermaid\nnot a diagram ((\n```');
-  ok(!body.querySelector('[onerror], img, script'), 'active content kept');
-  eq(body.querySelectorAll('.mermaid svg').length, 1);
+  const imgs = body.querySelectorAll('.mermaid img');
+  eq(imgs.length, 1);
+  ok(!diagramSvg(imgs[0]).querySelector('[onerror], img, script'), 'active content kept');
   ok(body.querySelector('pre code.language-mermaid'), 'broken diagram dropped');
 });

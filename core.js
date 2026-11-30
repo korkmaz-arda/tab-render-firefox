@@ -8,6 +8,7 @@ marked.use(markedAlert()); // GitHub alerts: > [!NOTE], > [!WARNING], …
 
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const extOf = file => (file.includes('.') ? file.split('.').pop().toLowerCase() : '');
+const decode = s => { try { return decodeURIComponent(s); } catch { return s; } }; // "%zz" stays as is
 
 // What a file is and where its rendered copy goes: md/README, py/app.py, other/Dockerfile.
 function classify(file, type) {
@@ -24,7 +25,7 @@ function classify(file, type) {
 // `files` maps saved path -> { src }.
 function freePath(folder, name, src, files) {
   const url = new URL(src);
-  const parents = [url.host, ...url.pathname.split('/').slice(1, -1).map(decodeURIComponent)].filter(Boolean);
+  const parents = [url.host, ...url.pathname.split('/').slice(1, -1).map(decode)].filter(Boolean);
   for (let depth = 0; ; depth++) {
     const base = [...parents.slice(parents.length - depth), name].join('__').replace(/[\\/:*?"<>|]/g, '_');
     const path = `${folder}/${base}.html`;
@@ -71,9 +72,25 @@ async function renderMarkdown(md, baseUrl) {
   return body.innerHTML;
 }
 
-// HTML -> <body> without active content (scripts, frames, handlers, javascript: URLs),
-// forms or page-wide styles. Done by DOMPurify.
-const sanitize = html => DOMPurify.sanitize(html, { RETURN_DOM: true, FORBID_TAGS: ['style', 'form'] });
+// HTML -> <body> without active content (scripts, frames, handlers, javascript: URLs), page-wide
+// styles, autoplay or form controls (task-list checkboxes stay, read-only), like GitHub. Done by
+// DOMPurify. Inline styles keep only what KaTeX uses, so nothing can cover the page or load a URL.
+function sanitize(html) {
+  const body = DOMPurify.sanitize(html, {
+    RETURN_DOM: true, FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select'], FORBID_ATTR: ['autoplay'],
+  });
+  body.querySelectorAll('input:not([type=checkbox])').forEach(el => el.remove());
+  body.querySelectorAll('input').forEach(el => el.setAttribute('disabled', ''));
+  for (const el of body.querySelectorAll('[style]')) {
+    for (const prop of [...el.style]) {
+      const value = el.style.getPropertyValue(prop);
+      if (!SAFE_CSS.test(prop) || /\(/.test(value) || (prop === 'position' && value !== 'relative')) el.style.removeProperty(prop);
+    }
+    if (!el.style.length) el.removeAttribute('style');
+  }
+  return body;
+}
+const SAFE_CSS = /^(color|background-color|(min-|max-)?(width|height)|top|bottom|left|right|position|vertical-align|alignment-baseline|baseline-(shift|source)|(margin|padding)(-\w+)?|border(-\w+)*)$/;
 
 // GitHub-style heading anchor; `seen` numbers repeats: "intro", "intro-1", …
 function slugify(text, seen) {
@@ -149,7 +166,8 @@ const loadMermaid = once(async () => {
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', htmlLabels: false, flowchart: { htmlLabels: false } });
 });
 
-// ```mermaid blocks -> SVG diagrams, like GitHub. A block Mermaid can't parse stays as code.
+// ```mermaid blocks -> diagrams, like GitHub. A block Mermaid can't parse stays as code.
+// Each SVG is shown as an image, so nothing in it can run, restyle the page or load a URL.
 let diagrams = 0;
 async function drawDiagrams(body) {
   const blocks = [...body.querySelectorAll('pre > code.language-mermaid')];
@@ -157,9 +175,16 @@ async function drawDiagrams(body) {
   for (const code of blocks) {
     try {
       const { svg } = await mermaid.render(`mermaid-${++diagrams}`, code.textContent);
-      const div = document.createElement('div');
-      div.className = 'mermaid';
-      div.append(DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, ADD_TAGS: ['style'], RETURN_DOM_FRAGMENT: true }));
+      const el = DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, ADD_TAGS: ['style'], RETURN_DOM_FRAGMENT: true }).firstElementChild;
+      const [, , width, height] = el.getAttribute('viewBox').split(/[\s,]+/).map(Number);
+      el.setAttribute('width', width);
+      el.setAttribute('height', height);
+      const img = Object.assign(document.createElement('img'), {
+        src: `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(el))}`,
+        alt: code.textContent, width, height,
+      });
+      const div = Object.assign(document.createElement('div'), { className: 'mermaid' });
+      div.append(img);
       code.parentElement.replaceWith(div);
     } catch { /* invalid diagram: leave the code block */ }
   }
@@ -188,9 +213,13 @@ const loadScript = path => new Promise(done => {
 const COPY_BUTTON = '<button class="copy" type="button">Copy</button>';
 
 // Self-contained page: CSS and copy.js inlined, so the saved file works on its own.
-function page(title, body, style, cls, script = '') {
+// Its CSP lets only that script run, and loads nothing but images, media and inlined fonts.
+async function page(title, body, style, cls, script = '') {
+  const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(script)))));
+  const csp = `default-src 'none'; img-src * data: file:; media-src * data: file:; style-src 'unsafe-inline'; font-src data:; script-src 'sha256-${hash}'; base-uri 'none'`;
   return `<!doctype html>
 <html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>${style}</style>

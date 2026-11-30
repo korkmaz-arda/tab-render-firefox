@@ -10,6 +10,12 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 ### Changed
 - **Empty folder** always forgets the remembered file names too. The "Also forget file names" option is gone.
 
+### Security
+- Inline styles in Markdown keep only layout (sizes, margins, colors): no page overlays, no URLs.
+- Form controls are removed (task-list checkboxes stay, read-only); videos don't autoplay.
+- Diagrams are shown as images, so nothing inside them can run or restyle the page.
+- Saved files carry a Content Security Policy: only their own copy script runs.
+
 ## [1.0.3] - 2026-11-29
 
 ### Added
