@@ -4,6 +4,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
 ### Changed
 - Needs Firefox 142 or later (was 140), the first version that supports the add-on's "no data collected" declaration everywhere. Clears an AMO validator warning.
 - Copy buttons are built without `innerHTML` (clears an AMO validator warning).
@@ -71,7 +73,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 - **Empty folder**, optionally also forgetting the remembered file names.
 - Keyboard shortcut **Alt+Shift+R**.
 
-[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.1.1
 [1.1.0]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.1.0
 [1.0.3]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.3
 [1.0.2]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.2
