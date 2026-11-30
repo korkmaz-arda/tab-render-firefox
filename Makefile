@@ -1,9 +1,9 @@
 # Tab Render: one entry point for checks and builds.
-# Needs bash, python3, zip and Firefox. No Node: AMO's linter (web-ext) runs in CI only.
+# Needs bash, python3, zip and Firefox. No Node: ESLint and web-ext lint run in CI only.
 
 .PHONY: check lint test e2e build libs outdated clean
 
-check: lint test e2e build   ## everything CI runs
+check: lint test e2e build   ## lint, test, e2e, build (CI adds the Node linters)
 
 lint:                        ## manifest, languages list, repo rules
 	python3 scripts/lint.py

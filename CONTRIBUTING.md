@@ -5,7 +5,7 @@
 Needs Python 3 (standard library only), `make`, `zip` and Firefox (regular or Snap).
 
 ```sh
-make check    # everything below, as CI runs it
+make check    # lint, test, e2e, build (CI also runs ESLint, web-ext lint and other OSes)
 make lint     # manifest, language list, repo rules
 make test     # core.js unit tests (also: open tests/run.html in Firefox)
 make e2e      # the real add-on: render, save, name clashes, empty
