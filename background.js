@@ -3,7 +3,7 @@
 // Rendering and naming live in core.js; this file is the browser glue.
 
 const DEFAULT_DIR = 'tab-render';
-const pages = new Map(); // preview key -> html (last 20 kept, so a reload still works)
+const pages = new Map(); // preview key -> html (recent ones kept, so a reload still works)
 
 browser.runtime.onMessage.addListener(msg => {
   if (msg.cmd === 'render') return renderTab(msg.tabId);
@@ -50,11 +50,12 @@ async function renderTab(tabId) {
   const preview = await browser.tabs.create({
     url: `preview.html?k=${key}`, index: tab.index + 1, openerTabId: tab.id, windowId: tab.windowId,
   });
-  if (tab.url.startsWith('file:')) watched.set(preview.id, { tabId, url: tab.url, type, text });
+  if (tab.url.startsWith('file:')) watched.set(preview.id, { tabId, url: tab.url, type, text, checked: 0 });
 }
 
 // Render `text` (the content of `url`), save it, and keep it for preview tabs. Returns the preview key.
 async function renderAndSave(url, type, text) {
+  if (text.length > MAX_SIZE) throw new Error(`Too big to render: ${(text.length / 1e6).toFixed(1)} MB (the limit is ${MAX_SIZE / 1e6} MB).`);
   const file = decode(new URL(url).pathname.split('/').pop()) || 'index';
   const { isMd, name, category } = classify(file, type);
   const body = isMd ? await renderMarkdown(text, url) : await renderCode(text, file);
@@ -63,24 +64,28 @@ async function renderAndSave(url, type, text) {
   const html = await page(file, body, style, isMd ? '' : 'code-view', await copyJs);
   const id = String(await serially(() => save(html, url, category, name)));
   pages.set(id, html);
-  if (pages.size > 20) pages.delete(pages.keys().next().value);
+  const total = () => [...pages.values()].reduce((n, h) => n + h.length, 0);
+  while (pages.size > 1 && (pages.size > 20 || total() > 100e6)) pages.delete(pages.keys().next().value);
   return id;
 }
 
 // ---------------------------------------------------------------------------
-// Auto-refresh: while a preview of a local file is open, re-read the file every 2 s
-// (from its original tab) and redraw the preview when it changed. Web URLs aren't polled.
+// Auto-refresh: while a preview of a local file is the tab on show, re-read the file every 2 s
+// (every 10 s over 1 MB) from its original tab and redraw the preview when it changed.
+// Web URLs aren't polled.
 
-const watched = new Map(); // preview tab id -> { tabId, url, type, text } of the source tab
+const watched = new Map(); // preview tab id -> { tabId, url, type, text, checked } of the source tab
 setInterval(() => watched.forEach(refresh), 2000);
 browser.tabs.onRemoved.addListener(closed => {
   for (const [preview, w] of watched) if (preview === closed || w.tabId === closed) watched.delete(preview);
 });
 
 async function refresh(w, preview) {
-  if (w.busy) return;
+  if (w.busy || (w.text.length > 1e6 && Date.now() - w.checked < 10_000)) return;
   w.busy = true;
   try {
+    if (!(await browser.tabs.get(preview)).active) return; // in the background: nobody is looking
+    w.checked = Date.now();
     if ((await browser.tabs.get(w.tabId)).url !== w.url) return watched.delete(preview); // tab moved on
     const [text] = await browser.tabs.executeScript(w.tabId, { code: 'fetch(location.href, { cache: "no-store" }).then(r => r.text())' });
     if (text === w.text) return;

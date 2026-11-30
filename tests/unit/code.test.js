@@ -26,3 +26,10 @@ test('code: unknown type still renders', async () => {
   const body = await renderFile('hello', 'notes.nosuchlang');
   eq(body.querySelectorAll('.line').length, 1);
 });
+
+test('code: files over 1 MB keep line numbers but skip colors', async () => {
+  const body = await renderFile('x = 1  # a comment\n'.repeat(60_000), 'big.py');
+  ok(body.querySelector('.code-header').textContent.includes('Python (too big for colors)'), 'label');
+  eq(body.querySelectorAll('.line').length, 60_000);
+  ok(!body.querySelector('.lc [class^="hljs-"]'), 'highlighted anyway');
+});

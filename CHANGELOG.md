@@ -9,6 +9,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ### Changed
 - **Empty folder** always forgets the remembered file names too. The "Also forget file names" option is gone.
+- Big files: code over 1 MB is shown without colors (line numbers stay); files over 10 MB aren't rendered.
+- Auto-refresh only checks while the preview is the tab on show, and every 10 seconds for files over 1 MB.
 
 ### Security
 - Inline styles in Markdown keep only layout (sizes, margins, colors): no page overlays, no URLs.

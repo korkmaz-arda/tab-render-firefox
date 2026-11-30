@@ -2,6 +2,8 @@
 // Loaded by the add-on (background page) and by the unit tests (tests/run.html).
 
 const MD_EXT = /\.(md|markdown|mdown|mkd)$/i;
+const MAX_SIZE = 10e6;      // characters; bigger files aren't rendered
+const HIGHLIGHT_SIZE = 1e6; // bigger code files are shown without colors (still with line numbers)
 const ROOT = new URL('.', document.currentScript.src); // folder of this file, for lib/ paths
 
 marked.use(markedAlert()); // GitHub alerts: > [!NOTE], > [!WARNING], …
@@ -104,11 +106,12 @@ function slugify(text, seen) {
 // Code file -> GitHub-style file view (header, line numbers, #L anchors)
 async function renderCode(text, file) {
   const lang = await findLanguage(file);
-  const res = lang ? hljs.highlight(text, { language: lang, ignoreIllegals: true })
+  const big = text.length > HIGHLIGHT_SIZE;
+  const res = lang && !big ? hljs.highlight(text, { language: lang, ignoreIllegals: true })
     : text.length < 100_000 ? hljs.highlightAuto(text) : hljs.highlight(text, { language: 'plaintext' });
   const lines = splitLines(res.value);
   if (lines.length > 1 && lines.at(-1) === '') lines.pop();
-  const label = hljs.getLanguage(res.language)?.name || 'Plain text';
+  const label = (hljs.getLanguage(lang ?? res.language)?.name || 'Plain text') + (big && lang ? ' (too big for colors)' : '');
   const rows = lines.map((l, i) =>
     `<div class="line" id="L${i + 1}"><a class="ln" href="#L${i + 1}">${i + 1}</a><span class="lc">${l}</span></div>`).join('');
   return `<div class="code-header"><strong>${esc(file)}</strong> · ${lines.length} lines · ${label}${COPY_BUTTON}</div>`
