@@ -1,10 +1,22 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Tab Render tests</title>
-<!-- Unit tests for core.js. Open this file in Firefox, or run `make test`. -->
-<h1 id="summary">Running…</h1>
-<pre id="failures"></pre>
+<!-- Unit tests for core.js. Open this file in Firefox (add ?filter=security to run some), or run `make test`. -->
+<link rel="stylesheet" href="lib/qunit.css">
+<div id="qunit"></div>
+<div id="qunit-fixture"></div>
 <script id="results" type="application/json"></script>
+
+<script src="lib/qunit.js"></script>
+<script>
+  // Mermaid's first load can be slow on CI. Results go to #results for scripts/test.py.
+  QUnit.config.testTimeout = 30000;
+  const failures = [];
+  QUnit.on('error', e => failures.push(`a test file failed to load: ${e}`));
+  QUnit.on('testEnd', t => t.status === 'failed' && failures.push(`${t.fullName.join(' > ')}\n       `
+    + t.errors.map(e => `${e.message ? `${e.message}: ` : ''}expected ${QUnit.dump.parse(e.expected)}, got ${QUnit.dump.parse(e.actual)}`).join('\n       ')));
+  QUnit.on('runEnd', r => (document.getElementById('results').textContent = JSON.stringify({ passed: r.testCounts.passed, failed: failures })));
+</script>
 
 <script src="../lib/marked.umd.js"></script>
 <script src="../lib/purify.js"></script>
@@ -13,7 +25,6 @@
 <script src="../languages.js"></script>
 <script src="../core.js"></script>
 <script src="../copy.js"></script>
-<script src="assert.js"></script>
 
 <script src="unit/naming.test.js"></script>
 <script src="unit/splitlines.test.js"></script>
@@ -23,5 +34,3 @@
 <script src="unit/extras.test.js"></script>
 <script src="unit/blocks.test.js"></script>
 <script src="unit/security.test.js"></script>
-
-<script>runTests();</script>

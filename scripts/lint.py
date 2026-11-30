@@ -31,7 +31,7 @@ AI = r'(claude|anthropic|chatgpt|openai|copilot|gemini|codex|aider|devin)'
 FORBIDDEN = re.compile(rf'co-authored-by:.*{AI}|(generated|written|created) (with|by) .*{AI}|\bai[- ](generated|assisted)|written by ai', re.I)
 git = lambda *args: subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True).stdout
 for name in git('ls-files').split('\n'):
-    if name and not name.startswith(('lib/', 'LICENSES/')) and name != 'scripts/lint.py':
+    if name and not name.startswith(('lib/', 'tests/lib/', 'LICENSES/')) and name != 'scripts/lint.py':
         check(not FORBIDDEN.search((ROOT / name).read_text(errors='ignore')), f'attribution text in {name}')
 check(not FORBIDDEN.search(git('log', '--format=%B')), 'attribution text in a commit message')
 

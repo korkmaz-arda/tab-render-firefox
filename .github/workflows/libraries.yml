@@ -4,9 +4,9 @@ name: Libraries
 # outdated (monthly): keep one "Library updates" issue listing libraries with newer versions.
 on:
   push:
-    paths: ['lib/**', 'LICENSES/**', 'languages.js', 'scripts/update-libs.sh']
+    paths: ['lib/**', 'tests/lib/**', 'LICENSES/**', 'languages.js', 'scripts/update-libs.sh']
   pull_request:
-    paths: ['lib/**', 'LICENSES/**', 'languages.js', 'scripts/update-libs.sh']
+    paths: ['lib/**', 'tests/lib/**', 'LICENSES/**', 'languages.js', 'scripts/update-libs.sh']
   schedule:
     - cron: '0 6 1 * *'
   workflow_dispatch:

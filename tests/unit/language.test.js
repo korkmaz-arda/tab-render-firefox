@@ -1,26 +1,26 @@
 // extOf() and findLanguage(): picking the highlight.js language for a file.
 
-test('extOf: lower-cased last extension, empty without one', () => {
-  eq(extOf('app.PY'), 'py');
-  eq(extOf('archive.tar.gz'), 'gz');
-  eq(extOf('Dockerfile'), '');
+QUnit.test('extOf: lower-cased last extension, empty without one', assert => {
+  assert.deepEqual(extOf('app.PY'), 'py');
+  assert.deepEqual(extOf('archive.tar.gz'), 'gz');
+  assert.deepEqual(extOf('Dockerfile'), '');
 });
 
-test('findLanguage: bundled languages by extension', async () => {
-  eq(await findLanguage('app.py'), 'py');
-  eq(await findLanguage('main.rs'), 'rs');
+QUnit.test('findLanguage: bundled languages by extension', async assert => {
+  assert.deepEqual(await findLanguage('app.py'), 'py');
+  assert.deepEqual(await findLanguage('main.rs'), 'rs');
 });
 
-test('findLanguage: files known by name', async () => {
-  eq(await findLanguage('Makefile'), 'makefile');
-  eq(await findLanguage('Dockerfile'), 'dockerfile');
+QUnit.test('findLanguage: files known by name', async assert => {
+  assert.deepEqual(await findLanguage('Makefile'), 'makefile');
+  assert.deepEqual(await findLanguage('Dockerfile'), 'dockerfile');
 });
 
-test('findLanguage: extra languages load on demand', async () => {
-  eq(await findLanguage('demo.ex'), 'ex');
-  ok(hljs.getLanguage('elixir'), 'Elixir grammar not loaded');
+QUnit.test('findLanguage: extra languages load on demand', async assert => {
+  assert.deepEqual(await findLanguage('demo.ex'), 'ex');
+  assert.ok(hljs.getLanguage('elixir'), 'Elixir grammar not loaded');
 });
 
-test('findLanguage: unknown type gives null', async () => {
-  eq(await findLanguage('notes.nosuchlang'), null);
+QUnit.test('findLanguage: unknown type gives null', async assert => {
+  assert.deepEqual(await findLanguage('notes.nosuchlang'), null);
 });

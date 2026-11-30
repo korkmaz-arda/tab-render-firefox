@@ -12,7 +12,7 @@ from pathlib import Path
 PACKAGES = {
     'MARKED': 'marked', 'GHCSS': 'github-markdown-css', 'HLJS': '@highlightjs/cdn-assets',
     'DOMPURIFY': 'dompurify', 'MARKED_ALERT': 'marked-alert', 'KATEX': 'katex',
-    'MARKED_KATEX': 'marked-katex-extension', 'MERMAID': 'mermaid',
+    'MARKED_KATEX': 'marked-katex-extension', 'MERMAID': 'mermaid', 'QUNIT': 'qunit',
 }
 ROOT = Path(__file__).resolve().parent.parent
 script = (ROOT / 'scripts/update-libs.sh').read_text()

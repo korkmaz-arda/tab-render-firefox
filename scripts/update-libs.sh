@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-download the vendored libraries (unmodified official releases) into lib/.
+# Re-download the vendored libraries (unmodified official releases) into lib/, and QUnit into tests/lib/.
 # Needs: bash, curl, grep, sed, sort, comm. Run from anywhere.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -12,6 +12,7 @@ MARKED_ALERT=2.1.2
 KATEX=0.18.11           # marked-katex-extension supports < 0.19
 MARKED_KATEX=5.1.13
 MERMAID=11.17.2         # v12 is 5.7 MB, v11 3.5 MB
+QUNIT=3.0.0             # tests only, never shipped
 CDN=https://cdn.jsdelivr.net/npm
 H="$CDN/@highlightjs/cdn-assets@$HLJS"
 
@@ -46,6 +47,11 @@ for f in $(curl -sf "https://data.jsdelivr.com/v1/packages/npm/katex@$KATEX?stru
   | grep -oE '"/dist/fonts/[A-Za-z0-9_-]+\.woff2"' | tr -d '"' | sort -u); do
   get "$K$f" "lib/katex/fonts/$(basename "$f")"   # woff2 only: every Firefox reads it
 done
+
+# Test framework: tests/ stays out of the add-on
+mkdir -p tests/lib
+for f in qunit.js qunit.css; do get "$CDN/qunit@$QUNIT/qunit/$f" "tests/lib/$f"; done
+get "$CDN/qunit@$QUNIT/LICENSE.txt"                         tests/lib/qunit.LICENSE
 
 # Extra languages: every language file minus the ones already in highlight.min.js
 all=$(curl -sf "https://data.jsdelivr.com/v1/packages/npm/@highlightjs/cdn-assets@$HLJS?structure=flat" \

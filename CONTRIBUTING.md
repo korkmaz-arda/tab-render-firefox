@@ -7,7 +7,7 @@ Needs Python 3 (standard library only), `make`, `zip` and Firefox (regular or Sn
 ```sh
 make check    # lint, test, e2e, build (CI also runs ESLint, web-ext lint and other OSes)
 make lint     # manifest, language list, repo rules
-make test     # core.js unit tests (also: open tests/run.html in Firefox)
+make test     # core.js unit tests (also: open tests/run.html in Firefox, ?filter=word runs some)
 make e2e      # the real add-on: render, save, name clashes, empty
 make build    # dist/tab-render-<version>.zip
 make libs     # re-download the vendored libraries
@@ -20,7 +20,7 @@ To try your changes: `about:debugging#/runtime/this-firefox` → **Load Temporar
 
 - `core.js`: rendering and naming logic, no extension APIs (unit-tested)
 - `background.js`: browser glue: tabs, downloads, storage
-- `tests/unit/`: unit tests, run in `tests/run.html`
+- `tests/unit/`: unit tests ([QUnit](https://qunitjs.com/), vendored in `tests/lib/`), run in `tests/run.html`
 - `tests/e2e/`, `tests/fixtures/`: end-to-end test hook and sample files
 - `scripts/`: test runner, linter, build and library update scripts
 - `docs/`: `sample.md` (every feature in one file) and the README screenshot; not part of the add-on
@@ -43,7 +43,7 @@ GitHub Actions runs `make` on every push and pull request:
 | Tests | unit and end-to-end tests on Firefox release, ESR and Snap (Linux), and on Windows and macOS |
 | Lint | `make lint`, AMO's linter (`web-ext lint`) and ESLint (`eslint.config.mjs`) |
 | Build | the zip, kept as a download on the run page |
-| Libraries | when `lib/` changes, and monthly: checks `lib/` matches a fresh `make libs`; monthly: opens a "Library updates" issue when there are newer versions on npm |
+| Libraries | when `lib/` or `tests/lib/` changes, and monthly: checks they match a fresh `make libs`; monthly: opens a "Library updates" issue when there are newer versions on npm |
 
 Actions are pinned to commit SHAs and CI tools (web-ext, ESLint) to exact versions. Dependabot opens a pull request each month for newer actions; the monthly issue lists newer CI tools.
 
