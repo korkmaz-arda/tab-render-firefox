@@ -4,6 +4,8 @@
 [![Lint](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/lint.yml/badge.svg)](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/lint.yml)
 [![Build](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/build.yml/badge.svg)](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/korkmaz-arda/tab-render-firefox)](https://github.com/korkmaz-arda/tab-render-firefox/releases/latest)
+[![Firefox Add-on](https://img.shields.io/amo/v/tab-render?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-on)](https://addons.mozilla.org/firefox/addon/tab-render/)
+[![Users](https://img.shields.io/amo/users/tab-render)](https://addons.mozilla.org/firefox/addon/tab-render/)
 [![License](https://img.shields.io/github/license/korkmaz-arda/tab-render-firefox)](LICENSE)
 ![Firefox 142+](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 
