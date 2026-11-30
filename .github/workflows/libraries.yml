@@ -19,7 +19,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make libs
       - run: git status --porcelain | grep . && { git status --short; exit 1; } || echo "lib/ matches the pinned releases."
 
@@ -27,7 +27,7 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -38,6 +38,6 @@ jobs:
             [ -z "$issue" ] || gh issue close "$issue" --comment "All libraries are current."
             exit 0
           fi
-          body=$(printf 'Newer versions on npm:\n\n%s\n\nTo update: change the pins in `scripts/update-libs.sh`, then run `make libs` and `make check`.\n' "$list")
+          body=$(printf 'Newer versions on npm:\n\n%s\n\nTo update: libraries in `scripts/update-libs.sh` (then `make libs` and `make check`), CI tools in the `npm install` lines of `.github/workflows/`.\n' "$list")
           if [ -n "$issue" ]; then gh issue edit "$issue" --body "$body"
           else gh issue create --title "Library updates" --body "$body"; fi

@@ -20,7 +20,7 @@ build:                       ## dist/tab-render-<version>.zip
 libs:                        ## re-download vendored libraries
 	scripts/update-libs.sh
 
-outdated:                    ## vendored libraries with a newer version on npm
+outdated:                    ## vendored libraries and CI tools with a newer version on npm
 	python3 scripts/outdated.py
 
 clean:

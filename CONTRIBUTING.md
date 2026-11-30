@@ -11,7 +11,7 @@ make test     # core.js unit tests (also: open tests/run.html in Firefox)
 make e2e      # the real add-on: render, save, name clashes, empty
 make build    # dist/tab-render-<version>.zip
 make libs     # re-download the vendored libraries
-make outdated # vendored libraries with a newer version on npm
+make outdated # vendored libraries and CI tools with a newer version on npm
 ```
 
 To try your changes: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json`. It stays until Firefox restarts.
@@ -42,7 +42,7 @@ GitHub Actions runs `make` on every push and pull request:
 | Build | the zip, kept as a download on the run page |
 | Libraries | when `lib/` changes, and monthly: checks `lib/` matches a fresh `make libs`; monthly: opens a "Library updates" issue when there are newer versions on npm |
 
-Dependabot opens a pull request each month when a GitHub Action used in the workflows has a new version.
+Actions are pinned to commit SHAs and CI tools (web-ext, ESLint) to exact versions. Dependabot opens a pull request each month for newer actions; the monthly issue lists newer CI tools.
 
 ## Releases
 

@@ -6,12 +6,12 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make lint
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: lts/*
-      # Pinned exact versions; Dependabot can't see these, the Libraries workflow doesn't check them
+      # Exact versions (checked monthly by scripts/outdated.py)
       - run: npm install --no-save --no-package-lock web-ext@10.8.0 eslint@10.16.0 @eslint/js@10.0.1 globals@17.14.0
       # AMO's own linter: errors fail the build, warnings don't
       - run: npx web-ext lint --self-hosted --source-dir . --ignore-files 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs

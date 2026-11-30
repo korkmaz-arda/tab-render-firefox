@@ -11,8 +11,8 @@ jobs:
       matrix:
         firefox: [latest, latest-esr]
     steps:
-      - uses: actions/checkout@v7
-      - uses: browser-actions/setup-firefox@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795 # v1.7.2
         with:
           firefox-version: ${{ matrix.firefox }}
       - run: make test e2e
@@ -21,7 +21,7 @@ jobs:
     name: Snap Firefox
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo snap install firefox
       - run: make test e2e
         env:
