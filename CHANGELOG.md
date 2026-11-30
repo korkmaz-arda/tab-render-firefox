@@ -4,9 +4,12 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 - **Theme** picker in the popup: Auto (follows the system), Light or Dark.
 - The popup says how to turn on local file access when Firefox (153 and later) blocks it.
+- `docs/sample.md`: every feature in one file, to try it out.
 
 ### Changed
 - **Empty folder** always forgets the remembered file names too. The "Also forget file names" option is gone.
@@ -64,7 +67,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 - **Empty folder**, optionally also forgetting the remembered file names.
 - Keyboard shortcut **Alt+Shift+R**.
 
-[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.1.0
 [1.0.3]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.3
 [1.0.2]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.2
 [1.0.1]: https://github.com/korkmaz-arda/tab-render-firefox/commits/b5bff7e
