@@ -10,6 +10,11 @@ browser.storage.local.get(['dir', 'theme']).then(({ dir, theme }) => {
   $('theme').value = theme || 'auto';
 });
 
+// Firefox 153+ asks before add-ons read local files. Older versions always allow it
+// (and report false there), so only show the hint on 153+.
+Promise.all([browser.runtime.getBrowserInfo(), browser.extension.isAllowedFileSchemeAccess()])
+  .then(([{ version }, allowed]) => ($('hint').hidden = allowed || parseInt(version) < 153));
+
 $('theme').onchange = () => browser.storage.local.set({ theme: $('theme').value }); // used from the next render on
 
 $('dir').onchange = () => {

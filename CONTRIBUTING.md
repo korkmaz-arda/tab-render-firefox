@@ -52,7 +52,7 @@ Add each notable change to the **Unreleased** section of `CHANGELOG.md` as you g
 2. Push a matching tag:
 
    ```sh
-   git tag v1.0.2 && git push origin v1.0.2
+   git tag v1.1.0 && git push origin v1.1.0
    ```
 
-The Release workflow tests the tag, signs it on AMO (unlisted) and publishes a GitHub Release with the signed `.xpi` and `updates.json`. Installed copies find new releases through `update_url` in `manifest.json`, which points to the latest `updates.json`.
+The Release workflow tests the tag and publishes a GitHub Release with the zip. When the repo variable `AMO_SUBMIT` is `true`, it also submits the version to Firefox Add-ons, where Mozilla reviews it and then updates every installed copy.

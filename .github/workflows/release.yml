@@ -1,7 +1,9 @@
 name: Release
 
-# Push a tag like v1.0.2 (matching manifest.json) to test, sign on AMO and publish a GitHub Release.
-# Needs repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (addons.mozilla.org → Tools → Manage API Keys).
+# Push a tag like v1.1.0 (matching manifest.json) to test it and publish a GitHub Release with the zip.
+# Submitting to Firefox Add-ons (listed, reviewed by Mozilla) runs only when the repo variable
+# AMO_SUBMIT is "true", and needs repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET
+# (addons.mozilla.org → Tools → Manage API Keys).
 
 on:
   push:
@@ -25,26 +27,22 @@ jobs:
       - run: make check
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: vars.AMO_SUBMIT == 'true'
         with:
           node-version: lts/*
       # Exact version: this step sees the AMO keys (checked monthly by scripts/outdated.py)
-      - run: npm install --no-save --no-package-lock web-ext@10.8.0
-      - name: Sign on AMO (unlisted)
-        run: >
-          npx web-ext sign --channel=unlisted --source-dir . --artifacts-dir dist/signed
-          --ignore-files 'scripts/**' 'tests/**' 'dist/**' Makefile
-          --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+      - name: Submit to Firefox Add-ons (listed; Mozilla reviews it, then users get the update)
+        if: vars.AMO_SUBMIT == 'true'
+        run: |
+          npm install --no-save --no-package-lock web-ext@10.8.0
+          npx web-ext sign --channel=listed --approval-timeout 0 --source-dir . --artifacts-dir dist/signed \
+            --ignore-files 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
         env:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
 
-      # Installed copies check updates.json (manifest update_url) and update themselves.
-      - name: Update manifest
-        run: |
-          mv dist/signed/*.xpi "dist/tab-render-${GITHUB_REF_NAME#v}.xpi"
-          python3 scripts/updates_json.py "$GITHUB_REPOSITORY" > dist/updates.json
-
       - name: GitHub Release
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.xpi dist/updates.json --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
