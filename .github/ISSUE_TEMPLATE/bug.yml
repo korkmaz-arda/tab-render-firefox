@@ -1,0 +1,25 @@
+name: Bug report
+description: Something renders wrong, fails or behaves oddly.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got. The red **!** tooltip or popup message helps.
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: Type and where it was opened from, e.g. "local .md file" or "raw GitHub URL of a .rs file". A link or a small sample is best.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Tab Render, Firefox and OS, e.g. "1.1.0, Firefox 152, Windows 11".
+    validations:
+      required: true
