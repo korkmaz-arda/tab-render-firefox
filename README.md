@@ -5,7 +5,7 @@
 [![Build](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/build.yml/badge.svg)](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/korkmaz-arda/tab-render-firefox)](https://github.com/korkmaz-arda/tab-render-firefox/releases/latest)
 [![License](https://img.shields.io/github/license/korkmaz-arda/tab-render-firefox)](LICENSE)
-![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)
+![Firefox 142+](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 
 Renders the current tab GitHub-style, saves the HTML, and opens the result in a new tab to the right.
 

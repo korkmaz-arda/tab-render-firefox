@@ -5,6 +5,7 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 ## [Unreleased]
 
 ### Changed
+- Needs Firefox 142 or later (was 140), the first version that supports the add-on's "no data collected" declaration everywhere. Clears an AMO validator warning.
 - Copy buttons are built without `innerHTML` (clears an AMO validator warning).
 
 ## [1.1.0] - 2026-11-30
