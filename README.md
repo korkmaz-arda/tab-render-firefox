@@ -5,9 +5,10 @@
 [![Build](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/build.yml/badge.svg)](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/korkmaz-arda/tab-render-firefox)](https://github.com/korkmaz-arda/tab-render-firefox/releases/latest)
 [![Firefox Add-on](https://img.shields.io/amo/v/tab-render?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-on)](https://addons.mozilla.org/firefox/addon/tab-render/)
-[![Users](https://img.shields.io/amo/users/tab-render)](https://addons.mozilla.org/firefox/addon/tab-render/)
 [![License](https://img.shields.io/github/license/korkmaz-arda/tab-render-firefox)](LICENSE)
 ![Firefox 142+](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
+
+[<img src="docs/get-the-addon.svg" alt="Get the add-on for Firefox" height="60">](https://addons.mozilla.org/firefox/addon/tab-render/)
 
 Renders the current tab GitHub-style, saves the HTML, and opens the result in a new tab to the right.
 
@@ -49,7 +50,7 @@ The popup also has:
 
 ## Install
 
-Coming soon to [Firefox Add-ons](https://addons.mozilla.org/).
+Get it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/tab-render/).
 
 ### One-time setting for local files
 
