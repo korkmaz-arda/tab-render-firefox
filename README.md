@@ -8,8 +8,6 @@
 [![License](https://img.shields.io/github/license/korkmaz-arda/tab-render-firefox)](LICENSE)
 ![Firefox 142+](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 
-[<img src="docs/get-the-addon.svg" alt="Get the add-on for Firefox" height="60">](https://addons.mozilla.org/firefox/addon/tab-render/)
-
 Renders the current tab GitHub-style, saves the HTML, and opens the result in a new tab to the right.
 
 - **Markdown** (`.md`): GitHub CSS, tables, task lists, heading anchors
@@ -22,9 +20,21 @@ Renders the current tab GitHub-style, saves the HTML, and opens the result in a 
 - Saves to `~/Downloads/tab-render/<ext>/`. Works with Snap Firefox.
 - One button opens the folder, one empties it.
 
-## Use
+## Install
 
-![Tab Render preview of docs/sample.md](docs/screenshot.png)
+[<img src="docs/get-the-addon.svg" alt="Get the add-on for Firefox" height="60">](https://addons.mozilla.org/firefox/addon/tab-render/)
+
+Needs Firefox 142 or later, on desktop.
+
+### One-time setting for local files
+
+Firefox 153 and later block extensions from local files by default. Turn on access once:
+
+`about:addons` → **Tab Render** → **Permissions** → turn on **Access local files on your computer**.
+
+The popup shows a reminder while it's off.
+
+## Use
 
 1. Open a Markdown or code file in Firefox (`file:///…/README.md`, `…/app.py`, or a raw `https://…` URL).
 2. Click the toolbar icon, then **Render this tab**. Or press **Alt+Shift+R**. If that fails, the icon shows a red **!**; hover it to see why.
@@ -47,16 +57,6 @@ The popup also has:
 - **Open folder**: opens it in your file manager, with `index.html` selected: a list of every saved file.
 - **Empty folder**: deletes every file the add-on saved and `index.html`, and forgets the names, so the next files start with plain names again.
 - **Theme**: Auto (follows the system), Light or Dark. Applies from the next render.
-
-## Install
-
-Get it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/tab-render/).
-
-### One-time setting for local files
-
-Firefox 153 and later block extensions from local files by default. Turn on access once:
-
-`about:addons` → **Tab Render** → **Permissions** → turn on **Access local files on your computer**.
 
 ## Notes
 
