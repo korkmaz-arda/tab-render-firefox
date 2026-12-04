@@ -43,7 +43,9 @@ The popup shows a reminder while it's off.
 ## Use
 
 1. Open a Markdown or code file in Firefox (`file:///…/README.md`, `…/app.py`, or a raw `https://…` URL).
-2. Click the toolbar icon, then **Render this tab**. Or press **Alt+Shift+R**. If that fails, the icon shows a red **!**; hover it to see why.
+2. Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>, or click the toolbar icon, then **Render this tab**. If that fails, the icon shows a red **!**; hover it to see why.
+
+On a Mac, Alt is the Option key (⌥). To change the shortcut: `about:addons` → gear icon → **Manage Extension Shortcuts**.
 
 To see every feature, open [docs/sample.md](docs/sample.md) in Firefox and render it.
 
