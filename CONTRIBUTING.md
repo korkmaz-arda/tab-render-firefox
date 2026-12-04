@@ -23,7 +23,7 @@ To try your changes: `about:debugging#/runtime/this-firefox` → **Load Temporar
 - `tests/unit/`: unit tests ([QUnit](https://qunitjs.com/), vendored in `tests/lib/`), run in `tests/run.html`
 - `tests/e2e/`, `tests/fixtures/`: end-to-end test hook and sample files
 - `scripts/`: test runner, linter, build and library update scripts
-- `docs/`: `sample.md` (every feature in one file) and the "Get the add-on" button image; not part of the add-on
+- `docs/`: `sample.md` (every feature in one file) the README banner and the "Get the add-on" button; not part of the add-on
 - `lib/`: vendored libraries, unmodified. Update them with `make libs`, never edit by hand.
 
 ## How the tests work

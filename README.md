@@ -1,4 +1,8 @@
-# Tab Render for Firefox
+<p align="center">
+  <a href="https://addons.mozilla.org/firefox/addon/tab-render/"><img src="docs/banner.png" alt="Tab Render: Markdown and code tabs, rendered GitHub-style in Firefox" width="860"></a>
+</p>
+
+<div align="center">
 
 [![Tests](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/test.yml/badge.svg)](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/test.yml)
 [![Lint](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/lint.yml/badge.svg)](https://github.com/korkmaz-arda/tab-render-firefox/actions/workflows/lint.yml)
@@ -7,6 +11,8 @@
 [![Firefox Add-on](https://img.shields.io/amo/v/tab-render?logo=firefoxbrowser&logoColor=white&label=Firefox%20Add-on)](https://addons.mozilla.org/firefox/addon/tab-render/)
 [![License](https://img.shields.io/github/license/korkmaz-arda/tab-render-firefox)](LICENSE)
 ![Firefox 142+](https://img.shields.io/badge/Firefox-142%2B-FF7139?logo=firefoxbrowser&logoColor=white)
+
+</div>
 
 Renders the current tab GitHub-style, saves the HTML, and opens the result in a new tab to the right.
 
