@@ -1,0 +1,28 @@
+Tab Render renders the active tab's Markdown or code GitHub-style, shows it in a new tab and saves the HTML with the downloads API. It makes no network requests of its own and collects no data.
+
+SOURCE CODE
+No source submission is needed: none of our code is minified, bundled, transpiled or otherwise machine-processed. Our files are plain and readable as shipped: background.js, core.js, popup.js, preview.js, copy.js, popup.html, preview.html, page.css. languages.js is a plain list of highlight.js language names written by scripts/update-libs.sh.
+Repository: https://github.com/korkmaz-arda/tab-render-firefox (build: "make libs" downloads the libraries below, "make build" zips the add-on; see CONTRIBUTING.md).
+
+THIRD-PARTY LIBRARIES (unmodified official releases; CI checks lib/ matches a fresh download of these exact versions)
+- lib/marked.umd.js: https://cdn.jsdelivr.net/npm/marked@18.3.0/lib/marked.umd.js
+- lib/purify.js: https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.js
+- lib/marked-alert.umd.js: https://cdn.jsdelivr.net/npm/marked-alert@2.1.2/dist/index.umd.js
+- lib/highlight.min.js: https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js
+- lib/languages/*.min.js: https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/languages/
+- lib/hljs-github.min.css, lib/hljs-github-dark.min.css: https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/
+- lib/github-markdown*.css: https://cdn.jsdelivr.net/npm/github-markdown-css@5.9.0/
+- lib/katex/katex.min.js, katex.min.css, fonts/*.woff2: https://cdn.jsdelivr.net/npm/katex@0.18.11/dist/
+- lib/marked-katex-extension.umd.js: https://cdn.jsdelivr.net/npm/marked-katex-extension@5.1.13/lib/index.umd.js
+- lib/mermaid.min.js: https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js
+
+VALIDATOR WARNINGS
+All 14 are in the unmodified libraries above. Mermaid's Function("return this")() (bundled lodash) only runs when "self" is undefined, and its (0,eval)(e) (bundled chevrotain) comes right after a "return", so neither runs; the extension CSP blocks eval anyway.
+
+SECURITY
+Markdown HTML is sanitized with DOMPurify (no scripts, frames, forms or handlers; inline styles limited to layout). KaTeX runs with trust off. Mermaid runs with securityLevel "strict" and its SVG is shown as an <img>. Saved files carry a CSP that allows only their own inline copy-button script (by hash).
+
+HOW TO TEST
+1. Open https://raw.githubusercontent.com/korkmaz-arda/tab-render-firefox/main/docs/sample.md
+2. Press Alt+Shift+R (or click the toolbar button, then "Render this tab"). A preview opens in the next tab; the HTML is saved to Downloads/tab-render/md/.
+3. For a local file (file:///…/something.md): on Firefox 153+ first allow about:addons → Tab Render → Permissions → "Access local files on your computer".

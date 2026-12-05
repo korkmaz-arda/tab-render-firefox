@@ -58,4 +58,4 @@ Add each notable change to the **Unreleased** section of `CHANGELOG.md` as you g
    git tag v1.1.0 && git push origin v1.1.0
    ```
 
-The Release workflow tests the tag and publishes a GitHub Release with the zip. When the repo variable `AMO_SUBMIT` is `true`, it also submits the version to Firefox Add-ons, where Mozilla reviews it and then updates every installed copy.
+The Release workflow tests the tag and publishes a GitHub Release with the zip. When the repo variable `AMO_SUBMIT` is `true`, it also submits the version to Firefox Add-ons, with `.github/amo-reviewer-notes.txt` as notes to the reviewer (lint checks their library versions match the pins). Mozilla reviews it, then updates every installed copy.

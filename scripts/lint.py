@@ -26,6 +26,11 @@ listed = sorted(re.findall(r"'([\w-]+)'", (ROOT / 'languages.js').read_text()))
 on_disk = sorted(p.name.removesuffix('.min.js') for p in (ROOT / 'lib/languages').glob('*.min.js'))
 check(listed == on_disk, 'languages.js is out of sync with lib/languages/ (run: make libs)')
 
+# AMO reviewer notes name every shipped library at its pinned version
+notes = (ROOT / '.github/amo-reviewer-notes.txt').read_text()
+for var, version in re.findall(r'^([A-Z_]+)=(\d+\.\d+\.\d+)', (ROOT / 'scripts/update-libs.sh').read_text(), re.M):
+    check(var == 'QUNIT' or f'@{version}/' in notes, f'.github/amo-reviewer-notes.txt: {var} is not at {version}')
+
 # Repo rule: no AI attribution in tracked files or commit messages (human co-authors are fine)
 AI = r'(claude|anthropic|chatgpt|openai|copilot|gemini|codex|aider|devin)'
 FORBIDDEN = re.compile(rf'co-authored-by:.*{AI}|(generated|written|created) (with|by) .*{AI}|\bai[- ](generated|assisted)|written by ai', re.I)
