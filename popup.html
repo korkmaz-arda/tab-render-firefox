@@ -6,6 +6,8 @@
   label { display: block; margin-top: 10px; color: GrayText; }
   #dir, #theme { width: 100%; box-sizing: border-box; padding: 4px; }
   #status { min-height: 1em; margin-top: 6px; color: GrayText; }
+  .check { color: inherit; }
+  button.armed { color: #d1242f; }
   #hint { margin: 0 0 8px; padding: 6px 8px; border-radius: 4px; background: #fff8c5; color: #3b2300; }
 </style>
 <p id="hint" hidden>To render local files, turn on <b>Access local files</b>: about:addons → Tab Render → Permissions.</p>
@@ -20,5 +22,6 @@
   <option value="light">Light</option>
   <option value="dark">Dark</option>
 </select>
+<label class="check"><input type="checkbox" id="auto"> Auto-render Markdown files</label>
 <div id="status"></div>
 <script src="popup.js"></script>

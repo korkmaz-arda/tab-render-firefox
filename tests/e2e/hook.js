@@ -5,8 +5,9 @@
   const report = [];
   for (const [action, arg] of E2E.steps) {
     try {
-      const run = { render: renderUrl, shortcut: shortcutUrl, empty: () => serially(empty), index: indexPath, live: liveFile, image: localImage, theme: setTheme }[action];
-      report.push(await run(action === 'theme' ? arg : E2E.base + arg));
+      const run = { render: renderUrl, shortcut: shortcutUrl, index: indexPath, live: liveFile, image: localImage, theme: setTheme,
+        auto: autoRender, toggle: toggleTheme, empty: emptyTwice }[action];
+      report.push(await run(['render', 'shortcut'].includes(action) ? E2E.base + arg : arg));
     } catch (e) {
       report.push(`ERROR: ${e.message}`);
     }
@@ -82,4 +83,54 @@ async function renderUrl(url) {
   const { files } = await browser.storage.local.get('files');
   const path = Object.keys(files).find(p => files[p].src === url && files[p].id);
   return path.replace(`${DEFAULT_DIR}/`, '');
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const views = () => browser.extension.getViews({ type: 'tab' });
+async function until(fn, tries = 40) {
+  for (let i = 0; i < tries && !(await fn()); i++) await sleep(250);
+  return fn();
+}
+
+// Auto-render on the file:// tab test.py opened: off → no preview; on → one preview, and a reload
+// of the source doesn't open a second one.
+async function autoRender() {
+  const tab = (await browser.tabs.query({})).find(t => t.url === E2E.live);
+  const previews = () => views().filter(v => v.document.title === 'live.md').length;
+  const reload = async () => { await browser.tabs.reload(tab.id); await sleep(1500); };
+  await browser.storage.local.set({ autoRender: false });
+  await reload();
+  if (previews()) return 'rendered while off';
+  await browser.storage.local.set({ autoRender: true });
+  await browser.tabs.reload(tab.id);
+  if (!(await until(previews))) return 'not rendered';
+  await reload();
+  const n = previews();
+  await browser.storage.local.set({ autoRender: false });
+  return n === 1 ? 'rendered once' : `${n} previews`;
+}
+
+// Click the theme button in the preview of md/README.html; return the stored theme and the new label.
+async function toggleTheme() {
+  const { files } = await browser.storage.local.get('files');
+  const key = String(files[`${DEFAULT_DIR}/md/README.html`].id);
+  const view = views().find(v => v.location.search === `?k=${key}`);
+  const button = await until(() => view.document.querySelector('.theme-switch'));
+  button.click();
+  await until(() => view.location.search !== `?k=${key}` && view.document.querySelector('.theme-switch'));
+  const { theme } = await browser.storage.local.get('theme');
+  return `${theme}, ${view.document.querySelector('.theme-switch').textContent}`;
+}
+
+// Empty from the real popup (opened as a tab): one click must keep the files, a second one deletes them.
+async function emptyTwice() {
+  const tab = await browser.tabs.create({ url: browser.runtime.getURL('popup.html') });
+  const popup = await until(() => views().find(v => v.location.pathname.endsWith('/popup.html') && v.document.getElementById('empty')));
+  popup.document.getElementById('empty').click();
+  await sleep(500);
+  if (!Object.keys((await browser.storage.local.get('files')).files ?? {}).length) return 'emptied on the first click';
+  popup.document.getElementById('empty').click();
+  const status = await until(() => popup.document.getElementById('status').textContent);
+  await browser.tabs.remove(tab.id);
+  return status;
 }

@@ -20,11 +20,13 @@ Renders the current tab GitHub-style, saves the HTML, and opens the result in a 
 - **Math** (`$…$`, `$$…$$`), **Mermaid diagrams** (` ```mermaid `) and **alerts** (`> [!NOTE]`, `> [!WARNING]`, …), like GitHub
 - **Copy** button on every code block
 - **Auto-refresh:** edit a local file and its open preview updates within 2 seconds, scroll position kept
+- **Auto-render** (optional): local Markdown files render as soon as you open them
 - **Code** (`.py`, `.rs`, `Dockerfile`, …): GitHub-style file view with line numbers and `#L42` line links
 - 194 code languages (all of highlight.js), light and dark themes. See [SUPPORTED_TYPES.md](SUPPORTED_TYPES.md).
 - Renders locally: the add-on never contacts a server. Remote images in your Markdown (like badges) load as they would on any web page.
 - Saves to `~/Downloads/tab-render/<ext>/`. Works with Snap Firefox.
 - One button opens the folder, one empties it.
+- Switch light and dark right in the preview.
 
 ## Install
 
@@ -63,8 +65,9 @@ If two different files share a name, the newer one gets its parent folder as a p
 The popup also has:
 - **Save to Downloads/…**: the base folder name.
 - **Open folder**: opens it in your file manager, with `index.html` selected: a list of every saved file.
-- **Empty folder**: deletes every file the add-on saved and `index.html`, and forgets the names, so the next files start with plain names again.
-- **Theme**: Auto (follows the system), Light or Dark. Applies from the next render.
+- **Empty folder** (click twice): deletes every file the add-on saved and `index.html`, and forgets the names, so the next files start with plain names again.
+- **Theme**: Auto (follows the system), Light or Dark. Applies from the next render. The **Theme** button at the top right of a preview switches it too, and saves that file again in the new theme.
+- **Auto-render Markdown files**: off by default. When on, a local `.md` file renders as soon as it has loaded in a tab.
 
 ## Notes
 

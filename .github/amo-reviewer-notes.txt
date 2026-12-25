@@ -26,3 +26,4 @@ HOW TO TEST
 1. Open https://raw.githubusercontent.com/korkmaz-arda/tab-render-firefox/main/docs/sample.md
 2. Press Alt+Shift+R (or click the toolbar button, then "Render this tab"). A preview opens in the next tab; the HTML is saved to Downloads/tab-render/md/.
 3. For a local file (file:///…/something.md): on Firefox 153+ first allow about:addons → Tab Render → Permissions → "Access local files on your computer".
+4. Auto-render: in the popup, tick "Auto-render Markdown files", then open a local .md file. It renders without the shortcut. It uses the existing file:///* permission and listens to tabs.onUpdated only for file:// URLs.

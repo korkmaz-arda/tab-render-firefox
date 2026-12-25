@@ -5,9 +5,10 @@ const say = text => ($('status').textContent = text);
 const clean = v => v.replace(/\\/g, '/').split('/').map(s => s.trim())
   .filter(s => s && s !== '.' && s !== '..').join('/') || 'tab-render';
 
-browser.storage.local.get(['dir', 'theme']).then(({ dir, theme }) => {
+browser.storage.local.get(['dir', 'theme', 'autoRender']).then(({ dir, theme, autoRender }) => {
   $('dir').value = dir || 'tab-render';
   $('theme').value = theme || 'auto';
+  $('auto').checked = !!autoRender;
 });
 
 // Firefox 153+ asks before add-ons read local files. Older versions always allow it
@@ -16,6 +17,7 @@ Promise.all([browser.runtime.getBrowserInfo(), browser.extension.isAllowedFileSc
   .then(([{ version }, allowed]) => ($('hint').hidden = allowed || parseInt(version) < 153));
 
 $('theme').onchange = () => browser.storage.local.set({ theme: $('theme').value }); // used from the next render on
+$('auto').onchange = () => browser.storage.local.set({ autoRender: $('auto').checked });
 
 $('dir').onchange = () => {
   const dir = ($('dir').value = clean($('dir').value));
@@ -37,7 +39,15 @@ $('open').onclick = async () => {
   } catch (e) { say(e.message); }
 };
 
+// Empty asks twice: the first click arms the button for 3 seconds.
+let armed;
 $('empty').onclick = async () => {
-  const n = await browser.runtime.sendMessage({ cmd: 'empty' });
-  say(`Removed ${n} file(s).`);
+  const button = $('empty');
+  clearTimeout(armed);
+  if (!button.classList.toggle('armed')) {
+    button.textContent = 'Empty folder';
+    return say(`Removed ${await browser.runtime.sendMessage({ cmd: 'empty' })} file(s).`);
+  }
+  button.textContent = 'Click again to delete all saved files';
+  armed = setTimeout(() => { button.classList.remove('armed'); button.textContent = 'Empty folder'; }, 3000);
 };

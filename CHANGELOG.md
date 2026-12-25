@@ -4,6 +4,11 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Added
+- **Auto-render** (popup setting, off by default): local Markdown files render as soon as you open them.
+- **Theme** button in the preview: switches Auto, Light and Dark, and saves that file again in the new theme.
+- **Empty folder** asks for a second click before deleting.
+
 ### Changed
 - Updated libraries: DOMPurify 3.5.2 (security fixes), marked 18.4, highlight.js 11.13 (adds Odin, now 194 languages) and Mermaid 13, which is a quarter smaller.
 

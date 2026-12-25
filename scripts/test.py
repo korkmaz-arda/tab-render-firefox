@@ -51,10 +51,12 @@ SCENARIO = [
     ('render', 'x/a/README.md', 'md/x__a__README.html'),  # second clash: one more folder
     ('render', 'README.md', 'md/README.html'),     # same source keeps its name
     ('index', '', 'index.html'),                   # "Open folder" writes a file list
-    ('empty', '', 7),                              # delete files, index.html and names
+    ('empty', '', 'Removed 7 file(s).'),           # popup: asks twice, then deletes files, index.html and names
     ('render', 'a/README.md', 'md/README.html'),   # names forgotten: plain name again
     ('render', 'extras.md', 'md/extras.html'),     # math and a diagram
+    ('toggle', '', 'light, Theme: Light'),        # preview's theme button: setting changed, README.html saved again
     ('theme', 'dark', 'dark'),                     # fixed theme from here on
+    ('auto', '', 'rendered once'),                 # auto-render a real file:// .md tab
     ('image', '', 'shown'),                        # a local image next to a local file
     ('live', '', 'refreshed'),                     # a real file:// tab: edit the file, preview follows
     ('index', '', 'index.html'),                   # lists only what's left
@@ -138,6 +140,7 @@ def e2e():
         'auto theme follows the system': ('prefers-color-scheme: dark' in extras, 'no system switch'),
         'dark theme is fixed': ('prefers-color-scheme: light' not in live and 'color-scheme: dark' in live, 'not fixed dark'),
         'it is the a/ README': ('README in a' in last_file, f'found {last_file[-200:]!r}'),
+        'the theme button re-saved it in light': ('color-scheme: light;' in last_file and 'prefers-color-scheme: light' not in last_file, 'not light'),
         'math rendered, fonts inside the file': ('class="katex' in extras and 'data:font/woff2' in extras, 'no katex or fonts'),
         'diagram drawn as an image, with its labels': (re.search(r'<img src="data:image/svg\+xml,[^"]*%3E(Render|%3Ctspan)', extras) and 'Render' in unquote(extras), 'no svg image or labels'),
         'saved pages carry a CSP': ('http-equiv="Content-Security-Policy"' in extras and 'http-equiv="Content-Security-Policy"' in index, 'no CSP'),

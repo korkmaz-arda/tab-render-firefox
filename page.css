@@ -34,3 +34,9 @@ body { margin: 0; background: #fff; }
 .markdown-body .code-block .copy { position: absolute; top: 8px; right: 8px; opacity: 0; }
 .markdown-body .code-block:hover .copy, .markdown-body .code-block .copy:focus { opacity: 1; }
 .code-header .copy { float: right; margin-top: -3px; }
+
+/* Theme switch: added by the preview tab only */
+.theme-switch { position: fixed; top: 12px; right: 12px; font: 12px/1 system-ui, sans-serif; padding: 6px 10px;
+  cursor: pointer; color: CanvasText; background: Canvas; border: 1px solid GrayText; border-radius: 6px; opacity: .6; }
+.theme-switch:hover, .theme-switch:focus { opacity: 1; }
+@media print { .theme-switch { display: none; } }

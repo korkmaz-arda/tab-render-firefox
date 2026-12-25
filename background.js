@@ -3,13 +3,14 @@
 // Rendering and naming live in core.js; this file is the browser glue.
 
 const DEFAULT_DIR = 'tab-render';
-const pages = new Map(); // preview key -> html (recent ones kept, so a reload still works)
+const pages = new Map(); // preview key -> { html, body, … } (recent ones kept, so a reload or theme switch still works)
 
 browser.runtime.onMessage.addListener(msg => {
   if (msg.cmd === 'render') return renderTab(msg.tabId);
   if (msg.cmd === 'empty') return serially(empty);
   if (msg.cmd === 'open') return serially(writeIndex).then(id => browser.downloads.show(id));
-  if (msg.cmd === 'get') return Promise.resolve(pages.get(msg.key));
+  if (msg.cmd === 'get') return Promise.resolve(pages.get(msg.key)?.html);
+  if (msg.cmd === 'theme') return retheme(msg.key, msg.theme);
 });
 
 browser.commands.onCommand.addListener(cmd => cmd === 'render' && shortcut());
@@ -60,14 +61,29 @@ async function renderAndSave(tabId, url, type, text) {
   const file = decode(new URL(url).pathname.split('/').pop()) || 'index';
   const { isMd, name, category } = classify(file, type);
   const body = isMd ? await renderMarkdown(text, url, embedFrom(tabId)) : await renderCode(text, file);
+  return compose({ url, file, name, category, body, cls: isMd ? '' : 'code-view' });
+}
+
+// Wrap a rendered body in a page with the current theme, save it and keep it for preview tabs.
+// Returns the preview key.
+async function compose(entry) {
   const { theme = 'auto' } = await browser.storage.local.get('theme');
-  const style = (await css(theme)) + (body.includes('class="katex') ? await mathCss() : '');
-  const html = await page(file, body, style, isMd ? '' : 'code-view', await copyJs);
-  const id = String(await serially(() => save(html, url, category, name)));
-  pages.set(id, html);
-  const total = () => [...pages.values()].reduce((n, h) => n + h.length, 0);
+  const style = (await css(theme)) + (entry.body.includes('class="katex') ? await mathCss() : '');
+  const html = await page(entry.file, entry.body, style, entry.cls, await copyJs);
+  const id = String(await serially(() => save(html, entry.url, entry.category, entry.name)));
+  pages.set(id, { ...entry, html });
+  const total = () => [...pages.values()].reduce((n, p) => n + p.html.length + p.body.length, 0);
   while (pages.size > 1 && (pages.size > 20 || total() > 100e6)) pages.delete(pages.keys().next().value);
   return id;
+}
+
+// The preview's theme button: store the theme (as the popup does) and save that page again in it,
+// so the file on disk matches the preview. Returns the new preview key.
+async function retheme(key, theme) {
+  const entry = pages.get(key);
+  if (!entry) throw new Error('Preview expired. Run it again from the original tab.');
+  await browser.storage.local.set({ theme });
+  return compose(entry);
 }
 
 // A local image as a data: URL (up to 5 MB), or null. Read through the source tab, because the
@@ -76,6 +92,17 @@ const embedFrom = tabId => url => browser.tabs.executeScript(tabId, {
   code: `fetch(${JSON.stringify(url)}).then(r => r.blob()).then(b => b.size > 5e6 || !b.type.startsWith('image/') ? null
     : new Promise(done => { const f = new FileReader(); f.onload = () => done(f.result); f.readAsDataURL(b); }))`,
 }).then(([data]) => data, () => null);
+
+// ---------------------------------------------------------------------------
+// Auto-render (popup setting, off by default): a local Markdown file renders as soon as it has
+// loaded, unless it already has a preview (auto-refresh keeps that one current).
+
+browser.tabs.onUpdated.addListener(async (tabId, { status }, tab) => {
+  if (status !== 'complete' || !MD_EXT.test(new URL(tab.url).pathname)) return;
+  if ([...watched.values()].some(w => w.tabId === tabId && w.url === tab.url)) return;
+  if (!(await browser.storage.local.get('autoRender')).autoRender) return;
+  renderTab(tabId).catch(e => flag(tabId, e.message));
+}, { urls: ['file:///*'], properties: ['status'] });
 
 // ---------------------------------------------------------------------------
 // Auto-refresh: while a preview of a local file is the tab on show, re-read the file every 2 s
