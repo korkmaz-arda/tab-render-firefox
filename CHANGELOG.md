@@ -4,6 +4,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
 ### Added
 - **Auto-render** (popup setting, off by default): local Markdown files render as soon as you open them.
 - **Theme** button in the preview: switches Auto, Light and Dark, and saves that file again in the new theme.
@@ -79,7 +81,8 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 - **Empty folder**, optionally also forgetting the remembered file names.
 - Keyboard shortcut **Alt+Shift+R**.
 
-[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/korkmaz-arda/tab-render-firefox/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.2.0
 [1.1.1]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.1.1
 [1.1.0]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.1.0
 [1.0.3]: https://github.com/korkmaz-arda/tab-render-firefox/releases/tag/v1.0.3
