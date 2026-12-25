@@ -105,6 +105,7 @@ const HLJS_LANGUAGES = [
   'node-repl',
   'nsis',
   'ocaml',
+  'odin',
   'openscad',
   'oxygene',
   'parser3',

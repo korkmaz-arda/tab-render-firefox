@@ -34,7 +34,7 @@ jobs:
       - name: Submit to Firefox Add-ons (listed; Mozilla reviews it, then users get the update)
         if: vars.AMO_SUBMIT == 'true'
         run: |
-          npm install --no-save --no-package-lock web-ext@10.8.0
+          npm install --no-save --no-package-lock web-ext@10.10.0
           python3 -c 'import json; print(json.dumps({"version": {"approval_notes": open(".github/amo-reviewer-notes.txt").read()}}))' > amo.json
           npx web-ext sign --channel=listed --approval-timeout 0 --source-dir . --artifacts-dir dist/signed --amo-metadata amo.json \
             --ignore-files 'docs/**' 'scripts/**' 'tests/**' 'dist/**' 'node_modules/**' Makefile eslint.config.mjs amo.json \

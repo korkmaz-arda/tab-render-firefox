@@ -6,7 +6,7 @@ Rendered as a page: `.md`, `.markdown`, `.mdown`, `.mkd`
 
 ## Code
 
-Shown as a file view with line numbers. 192 languages from highlight.js 11.12.0.
+Shown as a file view with line numbers. 194 languages from highlight.js 11.13.0.
 
 The language comes from the file extension. Files without an extension match by name, so `Dockerfile` and `Makefile` work too. Anything that doesn't match is shown with a best guess, or as plain text.
 
@@ -141,6 +141,7 @@ Firefox has to show the file as plain text first:
 | NSIS | `.nsis` |
 | Objective-C | `.objectivec`, `.mm`, `.objc`, `.obj-c`, `.obj-c++`, `.objective-c++` |
 | OCaml | `.ocaml`, `.ml` |
+| Odin | `.odin`, `.odinlang` |
 | OpenSCAD | `.openscad`, `.scad` |
 | Oracle Rules Language | `.ruleslanguage` |
 | Oxygene | `.oxygene` |

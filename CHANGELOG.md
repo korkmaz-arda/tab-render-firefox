@@ -4,6 +4,9 @@ Notable changes to Tab Render. Format: [Keep a Changelog](https://keepachangelog
 
 ## [Unreleased]
 
+### Changed
+- Updated libraries: DOMPurify 3.5.2 (security fixes), marked 18.4, highlight.js 11.13 (adds Odin, now 194 languages) and Mermaid 13, which is a quarter smaller.
+
 ## [1.1.1] - 2026-11-30
 
 ### Changed

@@ -4,14 +4,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MARKED=18.3.0
+MARKED=18.4.4
 GHCSS=5.9.0
-HLJS=11.12.0
-DOMPURIFY=3.5.0
+HLJS=11.13.0
+DOMPURIFY=3.5.2
 MARKED_ALERT=2.1.2
 KATEX=0.18.11           # marked-katex-extension supports < 0.19
 MARKED_KATEX=5.1.13
-MERMAID=11.17.2         # v12 is 5.7 MB, v11 3.5 MB
+MERMAID=13.0.0
 QUNIT=3.0.0             # tests only, never shipped
 CDN=https://cdn.jsdelivr.net/npm
 H="$CDN/@highlightjs/cdn-assets@$HLJS"
